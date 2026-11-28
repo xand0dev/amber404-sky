@@ -101,7 +101,7 @@ export function Panel() {
     generatedAt: data.meta.generatedAt, mock: data.meta.mock, terrain, reliefRange,
   });
   return (
-    <section className="panel" aria-label="Точка">
+    <section className="panel" aria-label={pt('panel', lang)}>
       <div className="row">
         <label>{pt('drone', lang)}
           <select value={s.droneId} onChange={(e) => { const p = data.profiles.find((x) => x.id === e.target.value); set({ droneId: e.target.value, altM: p?.defaultAltM ?? s.altM }); }}>
