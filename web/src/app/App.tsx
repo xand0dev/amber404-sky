@@ -9,9 +9,8 @@ import { LangProvider, useT } from './lang';
 import { Overlay } from './overlay/Overlay';
 import { ZoneLayer } from './zone/ZoneLayer';
 import { Draw } from './draw/Draw';
-import { ViewCtx, type ViewState } from './view/view';
+import { ViewCtx, useViewState, type ViewState } from './view/view';
 import { ViewControls } from './view/ViewControls';
-import { FULL_VIEW, type View } from '../core';
 import { MapView } from '../features/map/MapView';
 import { LayerPicker } from '../features/layers/LayerPicker';
 import { Timeline } from '../features/timeline/Timeline';
@@ -20,6 +19,7 @@ import { MapFrame } from '../ui/MapFrame';
 import { Splash } from './splash/Splash';
 import { Onboarding } from './onboarding/Onboarding';
 import { DemoTour } from '../features/tour/DemoTour';
+import { About } from '../features/about/About';
 import './app.css';
 
 // Слоти фіч (SPEC §9): map/layers/timeline — F3, panel/route — F4. Каркас лише розкладає їх.
@@ -29,6 +29,7 @@ import './app.css';
 // MapFrame (issue #85) — ряд інструментів над картою й меню «⋯»; смуга шарів — під картою.
 // Splash (issue #166) — заставка, поки вантажаться дані; Onboarding — 3 картки при першому відкритті й «⋯» → «Як це працює».
 // DemoTour (issue #169) — «⋯» → «▶ Демо» або ?demo=1: автоматичний 30-секундний тур SPEC §3.
+// About (issue #173, F4) — «⋯» → «Про AMBER Sky»: для кого, космічні дані ЄС, приватність, джерела.
 export function App() {
   return <LangProvider><Shell /></LangProvider>;
 }
@@ -38,8 +39,7 @@ function Shell() {
   const [data, setData] = useState<Bundle | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [s, setS] = useState<AppState>({ lat: 50.45, lon: 30.52, altM: 50, hour: 0, droneId: 'fpv7', layer: 'wind' });
-  const [view, setView] = useState<View>(FULL_VIEW);
-  const vctx = useMemo(() => ({ view, setView }), [view]);
+  const vctx = useViewState();
   // Профіль за годинами (#165): спершу година першого екрана, решта — у фоні; смуга 48 год чекає на свою годину.
   const [loader, setLoader] = useState<ProfileLoader | null>(null);
   useEffect(() => {
@@ -64,7 +64,7 @@ function Main({ ctx, vctx }: { ctx: Ctx; vctx: ViewState }) {
     <ViewCtx.Provider value={vctx}>
       <div className="shell">
         <StatusBar />
-        <MapFrame><Overlay /><MapView /><ZoneLayer /><Draw /><ViewControls /><Onboarding /><DemoTour /></MapFrame>
+        <MapFrame><Overlay /><MapView /><ZoneLayer /><Draw /><ViewControls /><Onboarding /><DemoTour /><About /></MapFrame>
         <LayerPicker />
         <Timeline />
         <Panel />
