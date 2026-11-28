@@ -51,7 +51,7 @@ describe('#117: уся панель англійською — без кирил
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: 'Save weather' }));
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Kyiv');
-    const panel = screen.getByRole('region', { name: 'Точка' }); // aria-label сталий — на ньому тримаються e2e
+    const panel = screen.getByRole('region', { name: 'Point' }); // #200: aria-label мовою інтерфейсу (UK — «Точка», на ньому тримаються e2e)
     // Виняток — назва дрона без перекладу в даних тесту («Без перекладу»), її показ перевірено вище.
     const text = (panel.textContent ?? '').replace('Без перекладу', '');
     expect(text.match(/[^\s]*[А-Яа-яІіЇїЄєҐґ][^\s]*/g)).toBeNull();
