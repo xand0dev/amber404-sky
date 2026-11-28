@@ -114,3 +114,52 @@ describe('Given немає мережі; Then у шапці «офлайн · д
     vi.restoreAllMocks();
   });
 });
+
+// Issue #198 AC1: на телефоні «Ніч» і UK/EN — у меню шапки «⋯»; тап ще раз або Esc закриває; одночасно — одна накладка.
+// Видимість на телефоні й десктопі — CSS (e2e phone198); тут — стан меню.
+describe('Given меню шапки «Вигляд і мова» (issue #198)', () => {
+  const ctx = {
+    data: { meta: { mock: true, sources: [], times: ['2026-11-28T09:00:00Z'], generatedAt: new Date().toISOString() } },
+    s: { altM: 50 }, set: () => {},
+  } as unknown as Ctx;
+  const ui = () => render(<LangProvider><ThemeProvider><AppCtx.Provider value={ctx}><StatusBar /></AppCtx.Provider></ThemeProvider></LangProvider>);
+  afterEach(() => localStorage.clear());
+
+  it('кнопка меню містить «Ніч» і UK/EN; тап, ще тап, Esc', () => {
+    localStorage.setItem(LANG_KEY, 'uk');
+    const { container } = ui();
+    const m = screen.getByRole('button', { name: 'Вигляд і мова' });
+    const prefs = container.querySelector('#st-prefs')!;
+    expect(m.getAttribute('aria-controls')).toBe('st-prefs');
+    expect(prefs.contains(screen.getByRole('button', { name: 'Ніч' }))).toBe(true);
+    expect(prefs.contains(screen.getByRole('group', { name: 'Мова інтерфейсу' }))).toBe(true);
+    expect(m.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(m);
+    expect(m.getAttribute('aria-expanded')).toBe('true');
+    expect(prefs.getAttribute('data-open')).toBe('');
+    fireEvent.click(m);
+    expect(m.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(m);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(m.getAttribute('aria-expanded')).toBe('false');
+    expect(prefs.getAttribute('data-open')).toBeNull();
+  });
+
+  it('меню й «Джерела» не відкриті одночасно', () => {
+    localStorage.setItem(LANG_KEY, 'uk');
+    ui();
+    const m = screen.getByRole('button', { name: 'Вигляд і мова' });
+    const src = screen.getByRole('button', { name: /Джерела/ });
+    fireEvent.click(m);
+    fireEvent.click(src);
+    expect(m.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(m);
+    expect(src.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('англійською — Display and language', () => {
+    localStorage.setItem(LANG_KEY, 'en');
+    ui();
+    expect(screen.getByRole('button', { name: 'Display and language' })).toBeTruthy();
+  });
+});

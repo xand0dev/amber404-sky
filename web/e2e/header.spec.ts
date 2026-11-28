@@ -1,4 +1,4 @@
-// Шапка й вердикт (issue #87, F3): на телефоні плашка ≤ 120 px, технічне — у «Деталі» й «Джерела».
+// Шапка й вердикт (issue #87, F3): на телефоні плашка ≤ 120 px (з #198 — один рядок ≤ 64 px, phone198.spec), технічне — у «Деталі» й «Джерела».
 import { expect, test, type Page } from '@playwright/test';
 
 // Онбординг першого відкриття (#166) лягає поверх карти — у цих тестах його вже пройдено.
@@ -22,20 +22,17 @@ for (const [w, h] of [[375, 812], [400, 800]]) {
       expect(why.height).toBeLessThanOrEqual(24);
     });
 
-    test('AC1: рядок «чому» не обрізаний — «Ніч» і UK/EN не забирають його місце', async ({ page }) => {
+    // #198: шапка на телефоні — один рядок; «Ніч» і UK/EN пішли в меню «⋯», «чому» бере, що лишилось, повний текст — у «Деталі».
+    test('AC1: «чому» ▾ — у тому ж рядку, що й слово; «Деталі» відкривають повний текст', async ({ page }) => {
       await open(page);
       const word = (await page.locator('header.status .word').boundingBox())!;
-      for (const sel of ['header.status .nightbtn', 'header.status .langsw']) {
-        const b = (await page.locator(sel).boundingBox())!;
-        expect(Math.abs(b.y + b.height / 2 - (word.y + word.height / 2)), sel).toBeLessThanOrEqual(12);
-        expect(b.x + b.width, sel).toBeLessThanOrEqual(w);
-      }
-      // «Чому» має весь другий рядок до кнопки «Джерела» (обрізання тексту залежить від шрифту, тож міряємо місце).
-      const sum = (await page.locator('header.status .st-more summary').boundingBox())!;
-      const src = (await page.locator('header.status .srcbtn').boundingBox())!;
-      expect(sum.x).toBeLessThanOrEqual(14);
-      expect(src.x - (sum.x + sum.width)).toBeLessThanOrEqual(8);
-      expect(sum.width).toBeGreaterThanOrEqual(w * 0.65);
+      const sum = page.locator('header.status .st-more summary');
+      const sb = (await sum.boundingBox())!;
+      expect(Math.abs(sb.y + sb.height / 2 - (word.y + word.height / 2))).toBeLessThanOrEqual(12);
+      expect(sb.width).toBeGreaterThanOrEqual(20);
+      expect(sb.x + sb.width).toBeLessThanOrEqual(w);
+      await sum.tap();
+      await expect(page.locator('header.status .st-more .sub')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
     });
 
@@ -44,7 +41,7 @@ for (const [w, h] of [[375, 812], [400, 800]]) {
       for (const font of ['Arial', 'Verdana']) {
         await page.addStyleTag({ content: `*{font-family:${font},sans-serif !important}` });
         expect(await page.evaluate(() => document.documentElement.scrollWidth), font).toBeLessThanOrEqual(w);
-        for (const sel of ['header.status .nightbtn', 'header.status .langsw', 'header.status .srcbtn']) {
+        for (const sel of ['header.status .srcbtn', 'header.status .st-menubtn', 'header.status .st-more summary']) {
           const b = (await page.locator(sel).boundingBox())!;
           expect(b.x + b.width, `${font} ${sel}`).toBeLessThanOrEqual(w);
         }
@@ -71,7 +68,8 @@ for (const [w, h] of [[375, 812], [400, 800]]) {
     test('AC3: MOCK видно; «Джерела» тапом показує статуси джерел', async ({ page }) => {
       await open(page);
       await expect(page.locator('header.status').getByText('MOCK', { exact: true })).toBeVisible();
-      const b = page.getByRole('button', { name: /Джерела/ });
+      // #198: «ⓘ Джерела карти» (атрибуція підкладки) — інша кнопка; тут — «Джерела · вік» у шапці.
+      const b = page.getByRole('button', { name: /^Джерела ·/ });
       await b.tap();
       await expect(b).toHaveAttribute('aria-expanded', 'true');
       await expect(page.getByRole('region', { name: 'Джерела' })).toBeVisible();
