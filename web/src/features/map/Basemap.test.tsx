@@ -123,7 +123,7 @@ describe('Given рельєф чи супутник (AC2)', () => {
 describe('Given обрана підкладка (AC4)', () => {
   it('атрибуція в куті карти змінюється з вибором', () => {
     const { container } = show(); openMenu();
-    const attr = () => container.querySelector('.baseattr')?.textContent ?? '';
+    const attr = () => container.querySelector('.baseattr .attrtxt')?.textContent ?? '';
     expect(attr()).toMatch(/Copernicus DEM GLO-90/); // типово — Рельєф (#167)
     fireEvent.click(screen.getByRole('radio', { name: 'Без' }));
     expect(attr()).toBe('Ріки й озера: Natural Earth');
@@ -168,5 +168,29 @@ describe('Given перший екран на телефоні (#89, Lighthouse)'
     resetBasemap();
     show();
     expect(imgs).toEqual(['./data/static/relief.png']);
+  });
+});
+
+// Issue #198 AC2: на телефоні атрибуція згорнута в «ⓘ Джерела»; тап — розгорнути, ще тап або Esc — згорнути.
+// Чи видно кнопку (телефон) чи одразу текст (десктоп) — вирішує CSS; тут — стан і доступність.
+describe('Given атрибуція підкладки (issue #198)', () => {
+  it('кнопка «ⓘ Джерела» керує текстом атрибуції: тап, ще тап, Esc', () => {
+    const { container } = show();
+    const b = screen.getByRole('button', { name: /Джерела/ });
+    const box = container.querySelector('.baseattr')!;
+    expect(b.textContent).toBe('ⓘ Джерела');
+    expect(b.getAttribute('aria-expanded')).toBe('false');
+    expect(b.getAttribute('aria-controls')).toBe(container.querySelector('.attrtxt')?.id);
+    expect(box.getAttribute('data-open')).toBeNull();
+    fireEvent.click(b);
+    expect(b.getAttribute('aria-expanded')).toBe('true');
+    expect(box.getAttribute('data-open')).toBe('');
+    fireEvent.click(b);
+    expect(b.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(b);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(b.getAttribute('aria-expanded')).toBe('false');
+    // Текст лишається в DOM повністю (десктоп показує його завжди).
+    expect(container.querySelector('.attrtxt')?.textContent).toMatch(/Copernicus DEM GLO-90/);
   });
 });
