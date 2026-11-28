@@ -83,7 +83,7 @@ describe('uk/en: маршрут англійською (SPEC §11 — англі
     expect(batteryCheck(r(100, 100), 480).reasons).toEqual(['Туди й назад 3.3 хв ≤ 8.0 хв (T×0.8)']);
     expect(batteryCheck(r(100, 100), 480, false, 'en').reasons).toEqual(['Out and back 3.3 min ≤ 8.0 min (T×0.8)']);
     expect(batteryCheck(r(600, 100), 480, false, 'en')).toEqual({ level: 'NO-GO', reasons: ['Out 10.0 min > 8.0 min (T×0.8)'] });
-    expect(batteryCheck(r(300, 300), 480, false, 'en').reasons[0]).toBe('Out and back 10.0 min > 8.0 min (T×0.8) — not enough to return');
+    expect(batteryCheck(r(300, 300), 480, false, 'en').reasons[0]).toBe('Out and back 10.0 min > 8.0 min (T×0.8): not enough to return');
     expect(batteryCheck(r(null, null), 480, false, 'en').reasons[0]).toBe("Won't reach B: wind ≥ drone speed");
     expect(batteryCheck(r(100, null), 480, false, 'en').reasons[0]).toBe("Won't make it back: headwind ≥ drone speed");
     expect(batteryCheck(r(100, 100), 480, true, 'en').reasons[0]).toBe('No wind data along the route');
