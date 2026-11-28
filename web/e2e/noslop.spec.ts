@@ -43,7 +43,17 @@ test.describe('1280×800', () => {
   test('AC2: довгих тире у видимому тексті головного екрана ≤ 15 (UK)', async ({ page }) => {
     await page.goto('./');
     await expect(page.locator('.tl-play')).toBeVisible();
-    const n = await page.evaluate(() => (document.body.innerText.match(/—/g) ?? []).length);
+    // «—» як єдиний вміст клітинки — заповнювач «немає даних» у таблицях, а не довге тире в тексті; його не рахуємо.
+    const n = await page.evaluate(() => {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let c = 0, t: Node | null;
+      while ((t = w.nextNode())) {
+        const s = t.textContent ?? '';
+        if (s.trim() === '—' || !t.parentElement?.checkVisibility()) continue;
+        c += (s.match(/—/g) ?? []).length;
+      }
+      return c;
+    });
     expect(n).toBeLessThanOrEqual(15);
   });
 });

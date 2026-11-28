@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-// Онбординг (#166) накриває карту при першому відкритті — як в інших e2e, вважаємо його пройденим.
+// Заставка першого відкриття (#166) перекриває кнопки — як у решті e2e, вважаємо тур уже показаним.
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('amber404.tour', '1')));
 
 test.describe('1280×800', () => {
