@@ -14,6 +14,7 @@ import {
   type DemoFrame, type DemoStepId, type SrcStatus, type View,
 } from '../../core';
 import './tour.css';
+import { Icon } from '../../ui/Icon';
 
 /** Крок таймера: 50 мс — плавний перехід вигляду без зайвих перемальовувань. */
 const TICK_MS = 50;
@@ -33,7 +34,7 @@ export function DemoTour() {
   const running = startAt != null;
   return (
     <>
-      <InBar slot="more"><button type="button" className="demobtn" onClick={() => setStartAt(Date.now())}>{t('demo.menu')}</button></InBar>
+      <InBar slot="more"><button type="button" className="demobtn" onClick={() => setStartAt(Date.now())}><Icon name="play" />{t('demo.menu')}</button></InBar>
       {running && <Runner startAt={startAt} frame={frame} setFrame={setFrame} stop={() => { setStartAt(null); setFrame(null); }} />}
     </>
   );

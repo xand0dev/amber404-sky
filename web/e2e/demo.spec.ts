@@ -30,7 +30,7 @@ test('«⋯» → «▶ Демо»; дотик до карти зупиняє т
   await page.addInitScript(() => localStorage.setItem('amber404.tour', '1'));
   await page.goto('./');
   await page.getByRole('button', { name: 'Ще інструменти' }).click();
-  await page.getByRole('button', { name: '▶ Демо' }).click();
+  await page.getByRole('button', { name: 'Демо', exact: true }).click();
   const c = page.locator(cap);
   await expect(c).toContainText('1 з 5');
   await page.locator('canvas.map').click({ position: { x: 20, y: 20 } });
