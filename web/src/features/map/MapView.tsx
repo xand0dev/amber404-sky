@@ -2,6 +2,7 @@
 // Issue #161: «Де я» — позиція з GPS лише в пам'яті сторінки (Locate).
 // Issue #100: підкладка (рельєф / супутник) під полем, поле — з повзунком прозорості; ріки й озера — над полем, під частинками.
 // Issue #167: віньєтка поза Україною, кордон з ореолом, більші підписи з м'якою тінню, пульсуюче кільце обраної точки.
+// Issue #197: на «Рельєфі» — тінь тлом теми під полем у кордоні, щоб поле в Україні не «вибілювалось».
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/state';
 import { useView } from '../../app/view/view';
@@ -22,7 +23,7 @@ import { useReducedMotion } from './useReducedMotion';
 import { Basemap } from './Basemap';
 import { drawWater, fieldAlpha, IMAGE_BASES, ONLINE, type WaterLine } from './basemaps';
 import { loadWater, useBasemap } from './basemapStore';
-import { dataBox, drawUkraineBorder, drawVignette, ukraineRings } from './vignette';
+import { dataBox, drawUkraineBorder, drawUnderShade, drawVignette, shadeAlpha, ukraineRings } from './vignette';
 import './pulse.css';
 
 /** Поле рахуємо в сітці кожні FIELD_PX css-пікселів і згладжуємо при масштабуванні (≤ 300 мс, F3-AC2). */
@@ -58,6 +59,9 @@ export function MapView() {
 
     // Над рельєфом і супутником тло прозоре — підкладку видно (canvas.basemap під картою).
     if (!clear) { ctx.fillStyle = colors.base; ctx.fillRect(0, 0, W, H); }
+    const ukr = ukraineRings(data.borders), box = dataBox(data.meta.grid);
+    // Світлий рельєф під полем у кордоні притінюємо (#197) — інакше поле над ним бліде; поверх поля світлого нічого.
+    drawUnderShade(ctx, ukr, box, px, colors.base, shadeAlpha(prefs.base, alpha));
     // Плавне поле: значення в кожній точці з core (білінійно), далі згладжене масштабування.
     const fw = Math.max(1, Math.ceil(W / FIELD_PX)), fh = Math.max(1, Math.ceil(H / FIELD_PX));
     const off = document.createElement('canvas');
@@ -72,8 +76,7 @@ export function MapView() {
       ctx.globalAlpha = 1;
     }
     // Фокус на Україні (#167): поза кордоном і рамкою даних — затемнення тлом теми (уночі чорне).
-    const ukr = ukraineRings(data.borders);
-    drawVignette(ctx, ukr, dataBox(data.meta.grid), px, W, H, colors.base);
+    drawVignette(ctx, ukr, box, px, W, H, colors.base);
     // Місця без даних (#140) — штрихування поверх поля, щоб прогалину не плутали з «поле не домалювалось».
     drawNodata(ctx, nodataCells(data, s), data.meta.grid.step, px, colors.ink, W, H);
     ctx.globalAlpha = night ? 0.6 : 1;
