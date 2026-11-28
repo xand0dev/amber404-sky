@@ -6,6 +6,7 @@ import { useVerdicts } from '../../app/useVerdict';
 import { useT } from '../../app/lang';
 import { useNow } from '../../app/when';
 import { kyivHM, type Lang, type Level } from '../../core';
+import { Icon } from '../../ui/Icon';
 import { daySegments, nextPlayHour, nowOffset, scrubHour, sunMarks, windowSpan } from './days';
 import './timeline.css';
 
@@ -92,7 +93,7 @@ export function TimelineView({ times, levels, hour, onPick, lat, lon, now }: Tim
   return (
     <div className="tl">
       <button className="tl-play" aria-label={playing ? L.pause : L.play} onClick={toggle}>
-        {playing ? '⏸' : '▶'}
+        <Icon name={playing ? 'pause' : 'play'} />
       </button>
       <div className="tl-scroll">
         <div className="tl-track">

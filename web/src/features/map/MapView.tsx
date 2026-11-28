@@ -12,7 +12,7 @@ import { makeProjection } from '../../core';
 import { Legend } from '../layers/Legend';
 import { drawWindArrows } from './arrows';
 import { fieldPixels, nodeStep } from './field';
-import { labelStyle, placeLabels } from './labels';
+import { cityPriority, labelStyle, markerBounds, measureLabel, placeLabels } from './labels';
 import { drawNodata, nodataCells } from './nodata';
 import { SnapButton } from './SnapButton';
 import { Locate } from './Locate';
@@ -95,9 +95,9 @@ export function MapView() {
     const names = data.cities.map((c) => cityName(c, lang));
     const styles = data.cities.map((c) => labelStyle(c.name));
     const pts = data.cities.map((c) => px(c.lat, c.lon));
-    const [mx, my] = px(s.lat, s.lon); // маркер обраної точки (кільце 32 px) — підписи його не закривають
-    const spots = placeLabels(pts.map(([x, y], i) => { ctx.font = styles[i].font; return { x, y, w: ctx.measureText(names[i]).width, h: styles[i].h }; }),
-      W, H, [{ x: mx - 18, y: my - 18, w: 36, h: 36 }]);
+    const [mx, my] = px(s.lat, s.lon); // максимальне коло пульсації + запас 6 px (#199)
+    const spots = placeLabels(pts.map(([x, y], i) => { ctx.font = styles[i].font; return { x, y, ...measureLabel(ctx, names[i], styles[i].h), priority: cityPriority(data.cities[i].name, i) }; }),
+      W, H, [markerBounds(mx, my)]);
     ctx.fillStyle = colors.ink;
     for (const [x, y] of pts) ctx.fillRect(x - 2, y - 2, 4, 4);
     ctx.save();

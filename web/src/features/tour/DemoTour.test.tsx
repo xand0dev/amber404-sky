@@ -48,7 +48,7 @@ const view = (p: { galileo?: boolean; climate?: boolean } = {}) => render(<LangP
 const caption = () => document.querySelector('.demo-cap');
 const start = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ще інструменти' }));
-  fireEvent.click(screen.getByRole('button', { name: '▶ Демо' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Демо' }));
 };
 const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const at = (i: number) => DEMO_STEPS.slice(0, i).reduce((a, s) => a + s.ms, 0);
