@@ -14,11 +14,16 @@ import {
   type DemoFrame, type DemoStepId, type SrcStatus, type View,
 } from '../../core';
 import './tour.css';
+import { Icon } from '../../ui/Icon';
 
 /** Крок таймера: 50 мс — плавний перехід вигляду без зайвих перемальовувань. */
 const TICK_MS = 50;
 /** Що прокрутити у видиму частину на кроці (телефон: панель і смуга годин — під картою). */
 const SCROLL: Record<DemoStepId, string> = { wind: '.mapwrap', go: '.mapwrap', point: '.panel .point', play: '.tl', space: '.panel .climate' };
+/** Як вирівнювати місце кроку: картка точки вища за екран — до її початку (вердикт і вікно вгорі), решта — «nearest». */
+const BLOCK: Partial<Record<DemoStepId, ScrollLogicalPosition>> = { point: 'start' };
+/** Відступ між місцем кроку й підписом, px. */
+const CAP_GAP = 8;
 const STOP_EVENTS = ['pointerdown', 'keydown', 'wheel'] as const;
 
 const sameView = (a: View, b: View) => a.lat === b.lat && a.lon === b.lon && a.zoom === b.zoom;
@@ -33,7 +38,7 @@ export function DemoTour() {
   const running = startAt != null;
   return (
     <>
-      <InBar slot="more"><button type="button" className="demobtn" onClick={() => setStartAt(Date.now())}>{t('demo.menu')}</button></InBar>
+      <InBar slot="more"><button type="button" className="demobtn" onClick={() => setStartAt(Date.now())}><Icon name="play" />{t('demo.menu')}</button></InBar>
       {running && <Runner startAt={startAt} frame={frame} setFrame={setFrame} stop={() => { setStartAt(null); setFrame(null); }} />}
     </>
   );
@@ -77,7 +82,13 @@ function Runner({ startAt, frame, setFrame, stop }: { startAt: number; frame: De
   const id = frame?.id;
   useEffect(() => {
     if (!id) return;
-    document.querySelector(SCROLL[id])?.scrollIntoView?.({ block: 'nearest', behavior: live.current.reduce ? 'auto' : 'smooth' });
+    const el = document.querySelector<HTMLElement>(SCROLL[id]);
+    if (!el) return;
+    // #202: підпис фіксований унизу — місце кроку прокручуємо вище за нього, а не під нього.
+    const cap = document.querySelector<HTMLElement>('.demo-cap');
+    el.style.scrollMarginBottom = cap ? `${window.innerHeight - cap.getBoundingClientRect().top + CAP_GAP}px` : '';
+    el.scrollIntoView?.({ block: BLOCK[id] ?? 'nearest', behavior: live.current.reduce ? 'auto' : 'smooth' });
+    return () => { el.style.scrollMarginBottom = ''; };
   }, [id]);
 
   return frame ? createPortal(<Caption frame={frame} onSkip={stop} />, document.body) : null;
