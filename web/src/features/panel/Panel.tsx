@@ -1,7 +1,7 @@
 // F4 (Оля): панель точки (F4-AC1) — місто або координати, вітер на висоті, пориви, хмари, вердикт з причинами, вікно;
 // #171: вгорі — вердикт-герой, під ним чипи причин і графік вітру на 12 год;
 // далі зона польоту (§7.5b), таблиця «висоти × години» (F4-AC2), збережене й звіт (F4-AC4), маршрут (F4-AC3), свій дрон (F4-AC6).
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../../app/state';
 import { useVerdicts } from '../../app/useVerdict';
 import { useT, windowLabel } from '../../app/lang';
@@ -95,6 +95,14 @@ export function PointView({ city, lat, lon, altM, wx, verdict, windowText, prof,
 export function Panel() {
   const { data, s, set } = useApp();
   const { wx, now, window, prof, series } = useVerdicts();
+  // #201: на телефоні (≤ 600 px) панель — нижній лист поверх карти: згорнутий (вердикт і вікно), розгорнутий, закритий.
+  // На ширших екранах атрибут ігнорує CSS — колонка праворуч, як була.
+  // «Закрито» пам'ятаємо разом із точкою: нова точка — лист знову видно (без ефекту, стан виводиться з рендеру).
+  const here = `${s.lat},${s.lon}`;
+  const [mode, setMode] = useState<'peek' | 'full'>('peek');
+  const [closedAt, setClosedAt] = useState<string | null>(null);
+  const sheet: Sheet = closedAt === here ? 'closed' : mode;
+  const setSheet = (v: Sheet) => { if (v === 'closed') setClosedAt(here); else { setClosedAt(null); setMode(v); } };
   const { lang } = useT();
   const nowMs = useNow();
   const relief = useRelief();
@@ -120,7 +128,9 @@ export function Panel() {
     generatedAt: data.meta.generatedAt, mock: data.meta.mock, terrain, reliefRange,
   });
   return (
-    <section className="panel" aria-label="Точка">
+    <section className="panel" aria-label="Точка" data-sheet={sheet}
+      onKeyDown={(e) => { if (e.key === 'Escape' && sheet !== 'closed') { e.stopPropagation(); setSheet('closed'); } }}>
+      <SheetBar sheet={sheet} setSheet={setSheet} lang={lang} />
       {/* Дрон і висота — першими: на телефоні вибір дрона має бути на першому екрані (#143); герой — одразу під ними. */}
       <div className="row">
         <label>{pt('drone', lang)}
@@ -144,5 +154,32 @@ export function Panel() {
       <Route />
       <OwnDrone base={prof} />
     </section>
+  );
+}
+
+type Sheet = 'peek' | 'full' | 'closed';
+
+/** #201: ручка нижнього листа (тап — розгорнути / згорнути, тягнути вгору / вниз) і «Закрити». Лише ≤ 600 px (CSS). */
+function SheetBar({ sheet, setSheet, lang }: { sheet: Sheet; setSheet: (s: Sheet) => void; lang: Lang }) {
+  const [y0, setY0] = useState<number | null>(null);
+  const full = sheet === 'full';
+  return (
+    <div className="sheet-bar">
+      <button type="button" className="sheet-handle" aria-expanded={full} aria-label={pt(full ? 'sheet.less' : 'sheet.more', lang)}
+        onPointerDown={(e) => setY0(e.clientY)}
+        onPointerUp={(e) => {
+          const dy = y0 == null ? 0 : e.clientY - y0;
+          setY0(null);
+          if (dy < -30) setSheet('full');
+          else if (dy > 30) setSheet(full ? 'peek' : 'closed');
+          else setSheet(full ? 'peek' : 'full');
+        }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet(full ? 'peek' : 'full'); } }}>
+        <span className="grip" aria-hidden="true" />
+      </button>
+      <button type="button" className="sheet-close" aria-label={pt('sheet.close', lang)} onClick={() => setSheet('closed')}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
   );
 }

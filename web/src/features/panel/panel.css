@@ -113,3 +113,21 @@ details.psec>summary{min-height:var(--btn-h);display:flex;align-items:center;cur
 /* Пояснення вердикту (#151) */
 .vexp{margin-top:var(--sp-1);padding:var(--sp-1) var(--sp-2);border-left:4px solid var(--rule);background:var(--base);font-weight:600}
 .vexp.lv-b-GO{border-left-color:var(--go)}.vexp.lv-b-CAUTION{border-left-color:var(--cau)}.vexp.lv-b-NO-GO{border-left-color:var(--no)}
+
+/* #201: телефон — нижній лист поверх карти. Згорнутий ≈ 32 % висоти: ручка, назва точки, вердикт, причина, вікно;
+   розгорнутий ≈ 85 %; закритий — прихований до наступного вибору точки. Карта над листом лишається інтерактивною. */
+.sheet-bar{display:none}
+@media (max-width:600px){
+  .shell{padding-bottom:32dvh}
+  .shell:has(>.panel[data-sheet=closed]){padding-bottom:0}
+  .shell>.panel{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;height:32dvh;padding-top:0;
+    overflow-y:auto;overscroll-behavior:contain;border-top:2px solid var(--rule);border-radius:var(--r) var(--r) 0 0;transition:height .2s ease}
+  .shell>.panel[data-sheet=full]{height:85dvh}
+  .shell>.panel[data-sheet=closed]{display:none}
+  .shell>.panel>.sheet-bar{order:-2;position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:var(--sp-2);margin:0 calc(-1 * var(--sp-3));padding:0 var(--sp-2);background:var(--panel)}
+  .shell>.panel>.point{order:-1}
+  .sheet-handle{flex:1;min-height:var(--btn-h);background:none;border:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+  .sheet-handle .grip{width:48px;height:5px;border-radius:3px;background:var(--rule)}
+  .sheet-close{flex:none;min-width:var(--btn-h);font-size:var(--fs-l);line-height:1}
+}
+@media (max-width:600px) and (prefers-reduced-motion:reduce){.shell>.panel{transition:none}}

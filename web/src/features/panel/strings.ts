@@ -3,6 +3,7 @@ import type { Lang } from '../../core';
 
 const uk = {
   'panel': 'Точка',
+  'sheet.more': 'Розгорнути панель', 'sheet.less': 'Згорнути панель', 'sheet.close': 'Закрити панель',
   'drone': 'Дрон',
   'alt': 'Висота',
   'place.coord': 'координати',
@@ -194,6 +195,7 @@ export type PKey = keyof typeof uk;
 
 const en: Record<PKey, string> = {
   'panel': 'Point',
+  'sheet.more': 'Expand panel', 'sheet.less': 'Collapse panel', 'sheet.close': 'Close panel',
   'drone': 'Drone',
   'alt': 'Altitude',
   'place.coord': 'coordinates',
