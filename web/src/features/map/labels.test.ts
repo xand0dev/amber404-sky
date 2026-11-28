@@ -1,8 +1,10 @@
+// @vitest-environment node
 // Issue #89: підписи міст не налазять один на одного (Житомир / Київ, Одеса / Миколаїв / Херсон на 400 px).
 import { describe, expect, it } from 'vitest';
 import cities from '../../../public/data/static/cities.json';
 import { FULL_VIEW, makeProjection } from '../../core';
-import { labelStyle, placeLabels, type Box, type Placed } from './labels';
+import { labelStyle, measureLabel } from './labels';
+import { cityPriority, markerBounds, placeLabels, type Box, type Placed } from '../../core/labels';
 
 const overlap = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const W = 400, H = 464; // карта на телефоні 400×800 (#85)
@@ -61,4 +63,62 @@ describe('labelStyle', () => {
     expect(shown.length).toBeGreaterThanOrEqual(cities.length - 2);
     for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) expect(overlap(shown[i], shown[j]), `${i}/${j}`).toBe(false);
   });
+});
+
+// #199: Given виміряні рамки / When жадібне розміщення / Then без перетинів.
+describe('issue #199', () => {
+  it('маркер із запасом 6 px: підпис зсунуто або сховано за максимальним колом пульсації', () => {
+    const marker = { x: 100 - 38, y: 100 - 38, w: 76, h: 76 };
+    const [p] = placeLabels([{ x: 100, y: 100, w: 40, h: 18 }], W, H, [marker]);
+    expect(p === null || !overlap(p, marker)).toBe(true);
+  });
+  it('на дрібному масштабі першим розміщується вищий пріоритет, індекси результату збережено', () => {
+    const r = placeLabels([
+      { x: 20, y: 20, w: 60, h: 24, priority: 9 },
+      { x: 20, y: 20, w: 60, h: 24, priority: 0 },
+    ], 90, 50);
+    expect(r[1]).not.toBeNull();
+    expect(r[0]).toBeNull();
+  });
+  it('чистий core: задані рамки на 390 px, довільний порядок і маркер на місті → без перетинів', () => {
+    const items = Array.from({ length: 30 }, (_, i) => ({ x: 30 + (i % 6) * 60, y: 30 + Math.floor(i / 6) * 25, w: 65, h: 20, priority: 30 - i }));
+    const marker = { x: 52, y: 47, w: 76, h: 76 };
+    const placed = placeLabels(items, 390, 210, [marker]).filter((p): p is Placed => p !== null);
+    expect(placed.length).toBeGreaterThan(0);
+    expect(placed.length).toBeLessThan(items.length);
+    for (const [i, p] of placed.entries()) {
+      expect(overlap(p, marker)).toBe(false);
+      for (const other of placed.slice(i + 1)) expect(overlap(p, other)).toBe(false);
+    }
+  });
+});
+
+it('#199: резерв маркера охоплює коло радіусом 32 px і ще 6 px', () => {
+  expect(markerBounds(100, 100)).toEqual({ x: 62, y: 62, w: 76, h: 76 });
+});
+
+it('#199: measureText враховує виноси гліфів за advance width і базову лінію', () => {
+  const measureText = () => ({ width: 40, actualBoundingBoxLeft: 2, actualBoundingBoxRight: 43, actualBoundingBoxAscent: 15, actualBoundingBoxDescent: 5 });
+  const measured = measureLabel({ measureText }, 'Kyiv', 18);
+  expect(measured).toEqual({ w: 45, h: 20, ascent: 15, textLeft: 2 });
+  const [p] = placeLabels([{ x: 100, y: 100, ...measured }], W, H);
+  expect(p!.tx - 2).toBe(p!.x);
+  expect(p!.by - 15).toBe(p!.y);
+});
+
+it('#199: mock-пріоритет тримає Київ першим незалежно від порядку даних', () => {
+  expect(cityPriority('Київ', 15)).toBeLessThan(cityPriority('Львів', 0));
+});
+
+it('#199: однаковий пріоритет стабільний, вхідні рамки не змінюються', () => {
+  const items = [{ x: 20, y: 20, w: 60, h: 24, priority: 0 }, { x: 20, y: 20, w: 60, h: 24, priority: 0 }];
+  const original = structuredClone(items);
+  const r = placeLabels(items, 90, 50);
+  expect(r[0]).not.toBeNull();
+  expect(r[1]).toBeNull();
+  expect(items).toEqual(original);
+});
+
+it('#199: Canvas без розширених метрик використовує висоту стилю', () => {
+  expect(measureLabel({ measureText: () => ({ width: 40 }) }, 'Київ', 18)).toEqual({ w: 40, h: 18, ascent: 15, textLeft: 0 });
 });
