@@ -24,6 +24,8 @@
 /* Онлайн-підкладки: окремий підпис і попередження про OPSEC (SPEC §7.6a). */
 .baseonline{grid-column:1/-1;margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--dim)}
 .basegroup label.online{border-style:dashed}
+/* Назви пунктів в один рядок: «Супутник 10 м» не переносить «м». */
+.basegroup label{white-space:nowrap}
 .basewarn{margin:0;padding:var(--sp-1) var(--sp-2);font-size:var(--fs-s);line-height:1.35;color:var(--ink);background:var(--btn-bg);border-left:3px solid var(--cau)}
 /* Issue #167: Рельєф типово → у вікні одразу є повзунок; повзунок і OK — в одному ряду, щоб вікно на 400 px
    займало менше половини карти (#130). Решта рядків — на всю ширину. */
