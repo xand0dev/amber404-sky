@@ -34,6 +34,14 @@ async function offenders(page: Page): Promise<string[]> {
 }
 
 const more = (page: Page) => page.locator('.morebtn').click();
+/** «Ніч»: на телефоні після #198 — у меню «⋯» шапки; меню закриваємо, щоб не перекривало карту. */
+async function night(page: Page) {
+  const menu = page.locator('header.status .st-menubtn');
+  const phone = await menu.isVisible();
+  if (phone) await menu.click();
+  await page.locator('.nightbtn').click();
+  if (phone && (await menu.getAttribute('aria-expanded')) === 'true') await page.keyboard.press('Escape');
+}
 
 test('EN: головний екран, панель, «⋯», підкладка, малювання, «Про», онбординг, Демо, зона, маршрут, ніч — без кирилиці', async ({ page }) => {
   test.setTimeout(120_000);
@@ -144,10 +152,10 @@ test('EN: головний екран, панель, «⋯», підкладка
   await scan('route');
 
   // Нічний режим.
-  await page.locator('.nightbtn').click();
+  await night(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await scan('night');
-  await page.locator('.nightbtn').click();
+  await night(page);
 
   // Демо: кожен із 5 кроків.
   await more(page);
