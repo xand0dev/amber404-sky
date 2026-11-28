@@ -19,6 +19,7 @@ import { Panel } from '../features/panel/Panel';
 import { MapFrame } from '../ui/MapFrame';
 import { Splash } from './splash/Splash';
 import { Onboarding } from './onboarding/Onboarding';
+import { DemoTour } from '../features/tour/DemoTour';
 import { About } from '../features/about/About';
 import './app.css';
 
@@ -28,6 +29,7 @@ import './app.css';
 // ViewCtx (issue #64) — спільний вигляд карти (центр, масштаб) для всіх шарів; ViewControls — жести й кнопки масштабу.
 // MapFrame (issue #85) — ряд інструментів над картою й меню «⋯»; смуга шарів — під картою.
 // Splash (issue #166) — заставка, поки вантажаться дані; Onboarding — 3 картки при першому відкритті й «⋯» → «Як це працює».
+// DemoTour (issue #169) — «⋯» → «▶ Демо» або ?demo=1: автоматичний 30-секундний тур SPEC §3.
 // Install (issue #170) — «Встановити застосунок» у «⋯», банер і підказка iOS над картою.
 // About (issue #173, F4) — «⋯» → «Про AMBER Sky»: для кого, космічні дані ЄС, приватність, джерела.
 export function App() {
@@ -76,7 +78,7 @@ function Main({ ctx, vctx }: { ctx: Ctx; vctx: ViewState }) {
     <ViewCtx.Provider value={vctx}>
       <div className="shell">
         <StatusBar />
-        <MapFrame><Overlay /><MapView /><ZoneLayer /><Draw /><ViewControls /><Install /><Onboarding /><About /></MapFrame>
+        <MapFrame><Overlay /><MapView /><ZoneLayer /><Draw /><ViewControls /><Install /><Onboarding /><DemoTour /><About /></MapFrame>
         <LayerPicker />
         <Timeline />
         <Panel />
