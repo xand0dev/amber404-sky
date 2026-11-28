@@ -1,7 +1,7 @@
 // Issue #192: прості inline-SVG іконки замість емодзі в кнопках. Лінія currentColor — колір від кнопки (день/ніч),
 // aria-hidden — доступне ім'я дає підпис чи aria-label кнопки, а не іконка.
 
-export type IconName = 'camera' | 'relief' | 'none' | 'satellite' | 'grid' | 'map' | 'play' | 'pause' | 'warn';
+export type IconName = 'camera' | 'relief' | 'none' | 'satellite' | 'grid' | 'map' | 'play' | 'pause' | 'warn' | 'pencil';
 
 const PATH: Record<IconName, string> = {
   camera: 'M3 8h4l2-3h6l2 3h4v11H3z M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
@@ -13,6 +13,7 @@ const PATH: Record<IconName, string> = {
   play: 'M7 4l13 8-13 8z',
   pause: 'M7 4v16 M17 4v16',
   warn: 'M12 3l10 18H2z M12 10v5 M12 17.5v.5',
+  pencil: 'M4 20l4.5-1 11-11-3.5-3.5-11 11z M14 6l3.5 3.5',
 };
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {

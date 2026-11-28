@@ -46,28 +46,28 @@ const SRC: { name: string; lic: [string, string]; href: string; what: [string, s
 
 const uk = {
   menu: 'Про AMBER Sky', title: 'Про AMBER Sky', close: 'Закрити',
-  what: 'Веб-карта погоди для екіпажів дронів над Україною: вітер на висотах 10–500 м, пориви, хмари, обмерзання, Galileo — і вердикт МОЖНА / ОБЕРЕЖНО / НЕ МОЖНА для обраного дрона на кожну годину на 48 год уперед.',
-  who: ['Для кого', 'Екіпажі дронів Сил оборони — лише погода й готовність до вильоту, без цілей, наведення чи лінії фронту. Той самий рушій — для ДСНС, розмінування й агро (оператори агродронів на полях).'],
-  verdict: ['Як рахується вердикт', 'Прогноз у точці й годині порівнюється з лімітами обраного дрона: вітер на висоті, пориви, хмари, температура, опади, обмерзання, видимість, магнітна буря (Kp) і Galileo. МОЖНА — усе в межах профілю; ОБЕРЕЖНО — щось понад 80% ліміту чи близько до хмар; НЕ МОЖНА — хоч одне за межею; немає даних — ніколи не МОЖНА. Демонстраційна модель, не офіційний прогноз і не гарантія безпеки.'],
+  what: 'Веб-карта погоди для екіпажів дронів над Україною: вітер на висотах 10–500 м, пориви, хмари, обмерзання, Galileo, і вердикт МОЖНА / ОБЕРЕЖНО / НЕ МОЖНА для обраного дрона на кожну годину на 48 год уперед.',
+  who: ['Для кого', 'Екіпажі дронів Сил оборони: лише погода й готовність до вильоту, без цілей, наведення чи лінії фронту. Той самий рушій працює для ДСНС, розмінування й агро (оператори агродронів на полях).'],
+  verdict: ['Як рахується вердикт', 'Прогноз у точці й годині порівнюється з лімітами обраного дрона: вітер на висоті, пориви, хмари, температура, опади, обмерзання, видимість, магнітна буря (Kp) і Galileo. МОЖНА: усе в межах профілю; ОБЕРЕЖНО: щось понад 80% ліміту чи близько до хмар; НЕ МОЖНА: хоч одне за межею; немає даних: ніколи не МОЖНА. Демонстраційна модель, не офіційний прогноз і не гарантія безпеки.'],
   euH: 'Космічні дані ЄС',
-  eu: ['супутники над точкою й PDOP — якість навігації, незалежна від GPS', 'клімат: частка льотних годин по місяцях', 'рельєф: відмивка й висота місцевості', 'супутникова підкладка (мозаїка cloudless 2020)'],
-  privacy: ['Приватність', 'Сайт працює зі статичних файлів, однакових для всіх: акаунтів і сервера з вашими даними немає. Точки, маршрути, свій дрон і збережена погода лишаються в браузері. Позиція GPS («Де я») не йде на сервер — лише в пам\'яті сторінки. Онлайн-карти «Вулиці» й «Супутник 10 м» вантажаться лише за вашим вибором і не запам\'ятовуються: сервер карти бачить район.'],
+  eu: ['супутники над точкою й PDOP: якість навігації, незалежна від GPS', 'клімат: частка льотних годин по місяцях', 'рельєф: відмивка й висота місцевості', 'супутникова підкладка (мозаїка cloudless 2020)'],
+  privacy: ['Приватність', 'Сайт працює зі статичних файлів, однакових для всіх: акаунтів і сервера з вашими даними немає. Точки, маршрути, свій дрон і збережена погода лишаються в браузері. Позиція GPS («Де я») не йде на сервер, лише в пам\'яті сторінки. Онлайн-карти «Вулиці» й «Супутник 10 м» вантажаться лише за вашим вибором і не запам\'ятовуються: сервер карти бачить район.'],
   srcH: 'Джерела й ліцензії',
   teamH: 'Команда',
-  team: 'AMBER//404 — 12-й CASSINI Hackathon, кейс 2 «Space-enabled crisis response and civil resilience». Код:',
+  team: 'AMBER//404, 12-й CASSINI Hackathon, кейс 2 «Space-enabled crisis response and civil resilience». Код:',
 };
 
 const en: typeof uk = {
   menu: 'About AMBER Sky', title: 'About AMBER Sky', close: 'Close',
-  what: 'A weather map for drone crews over Ukraine: wind at 10–500 m, gusts, clouds, icing, Galileo — and a GO / CAUTION / NO-GO verdict for the chosen drone for every hour, 48 hours ahead.',
-  who: ['Who it is for', 'Drone crews of the Defence Forces — weather and flight readiness only, no targets, guidance or front line. The same engine serves the SES (State Emergency Service), demining and agriculture (crop-drone operators in the field).'],
-  verdict: ['How the verdict works', 'The forecast at the point and hour is compared with the chosen drone’s limits: wind at altitude, gusts, clouds, temperature, precipitation, icing, visibility, geomagnetic storm (Kp) and Galileo. GO — everything within the profile; CAUTION — something above 80% of a limit or close to clouds; NO-GO — at least one beyond a limit; no data — never GO. A demonstration model, not an official forecast and not a safety guarantee.'],
+  what: 'A weather map for drone crews over Ukraine: wind at 10–500 m, gusts, clouds, icing, Galileo, and a GO / CAUTION / NO-GO verdict for the chosen drone for every hour, 48 hours ahead.',
+  who: ['Who it is for', 'Drone crews of the Defence Forces: weather and flight readiness only, no targets, guidance or front line. The same engine serves the SES (State Emergency Service), demining and agriculture (crop-drone operators in the field).'],
+  verdict: ['How the verdict works', 'The forecast at the point and hour is compared with the chosen drone’s limits: wind at altitude, gusts, clouds, temperature, precipitation, icing, visibility, geomagnetic storm (Kp) and Galileo. GO: everything within the profile; CAUTION: something above 80% of a limit or close to clouds; NO-GO: at least one beyond a limit; no data: never GO. A demonstration model, not an official forecast and not a safety guarantee.'],
   euH: 'EU space data',
-  eu: ['satellites above the point and PDOP — navigation quality independent of GPS', 'climate: share of flyable hours by month', 'terrain: hillshade and ground elevation', 'satellite basemap (cloudless mosaic 2020)'],
-  privacy: ['Privacy', 'The site runs on static files, the same for everyone: no accounts and no server with your data. Points, routes, your own drone and saved weather stay in the browser. Your GPS position (“Where am I”) never goes to a server — it lives only in page memory. Online maps “Streets” and “Satellite 10 m” load only if you choose them and are not remembered: the map server sees the area.'],
+  eu: ['satellites above the point and PDOP: navigation quality independent of GPS', 'climate: share of flyable hours by month', 'terrain: hillshade and ground elevation', 'satellite basemap (cloudless mosaic 2020)'],
+  privacy: ['Privacy', 'The site runs on static files, the same for everyone: no accounts and no server with your data. Points, routes, your own drone and saved weather stay in the browser. Your GPS position (“Where am I”) never goes to a server; it lives only in page memory. Online maps “Streets” and “Satellite 10 m” load only if you choose them and are not remembered: the map server sees the area.'],
   srcH: 'Sources and licences',
   teamH: 'Team',
-  team: 'AMBER//404 — 12th CASSINI Hackathon, challenge 2 “Space-enabled crisis response and civil resilience”. Code:',
+  team: 'AMBER//404, 12th CASSINI Hackathon, challenge 2 “Space-enabled crisis response and civil resilience”. Code:',
 };
 
 const D = { uk, en };
