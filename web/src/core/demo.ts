@@ -1,7 +1,7 @@
 // Issue #169: «▶ Демо» — автоматичний тур на 30 с за SPEC §3 (чиста логіка без DOM; компонент — features/tour).
 // Кроки лише змінюють стан екрана (шар, висота, дрон, точка, година, вигляд); значення в підписах — з даних, не вигадані.
 import { t, type Key, type Lang } from './i18n';
-import { FULL_VIEW, type View } from './projection';
+import { FULL_VIEW, lerpView, type View } from './projection';
 import type { Level } from './verdict';
 
 export type DemoStepId = 'wind' | 'go' | 'point' | 'play' | 'space';
@@ -57,12 +57,10 @@ export function demoPoint(cities: readonly { nameEn?: string; lat: number; lon: 
 export const DEMO_ZOOM = 2.5;
 export const demoView = (p: { lat: number; lon: number }): View => ({ lat: p.lat, lon: p.lon, zoom: DEMO_ZOOM });
 
-/** Плавний перехід вигляду a → b (t 0..1, ease-in-out). */
-export function lerpView(a: View, b: View, t: number): View {
-  if (t <= 0) return a;
-  if (t >= 1) return b;
-  const e = t * t * (3 - 2 * t);
-  return { lat: a.lat + (b.lat - a.lat) * e, lon: a.lon + (b.lon - a.lon) * e, zoom: a.zoom * Math.pow(b.zoom / a.zoom, e) };
+/** Плавний перехід вигляду a → b (t 0..1, ease-in-out) — lerpView з projection (#174) зі згладжуванням. */
+export function smoothView(a: View, b: View, t: number): View {
+  const k = Math.min(1, Math.max(0, t));
+  return lerpView(a, b, k * k * (3 - 2 * k));
 }
 
 /** Частка кроку на перехід вигляду. */
@@ -73,7 +71,7 @@ export function demoViewAt(id: DemoStepId, t: number, point: { lat: number; lon:
   if (id === 'space') return null;
   if (!point || id === 'wind' || id === 'go') return FULL_VIEW;
   const k = reduce ? 1 : t / MOVE;
-  return id === 'point' ? lerpView(FULL_VIEW, demoView(point), k) : lerpView(demoView(point), FULL_VIEW, k);
+  return id === 'point' ? smoothView(FULL_VIEW, demoView(point), k) : smoothView(demoView(point), FULL_VIEW, k);
 }
 
 /** Чи запускати тур одразу (?demo=1). Координат в URL немає — точка з міст. */

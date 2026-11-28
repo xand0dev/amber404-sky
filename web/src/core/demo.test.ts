@@ -1,6 +1,6 @@
 // Issue #169: кнопка «▶ Демо» — 30-секундний тур SPEC §3 (чиста логіка без DOM).
 import { describe, expect, it } from 'vitest';
-import { DEMO_STEPS, DEMO_TOTAL_MS, demoCaption, demoFrame, demoPatch, demoPoint, demoView, demoViewAt, isDemoUrl, lerpView, playHour } from './demo';
+import { DEMO_STEPS, DEMO_TOTAL_MS, demoCaption, demoFrame, demoPatch, demoPoint, demoView, demoViewAt, isDemoUrl, playHour, smoothView } from './demo';
 import { FULL_VIEW } from './projection';
 
 describe('AC2: послідовність кроків SPEC §3 і тривалість ~30 с', () => {
@@ -46,12 +46,12 @@ describe('AC2: демо-точка — з міст у static/cities.json, без
 });
 
 describe('AC2: плавний перехід вигляду', () => {
-  it('lerpView: від початку до кінця, плавно', () => {
+  it('smoothView: від початку до кінця, плавно', () => {
     const b = demoView({ lat: 49.59, lon: 34.55 });
     expect(b.zoom).toBeGreaterThan(1);
-    expect(lerpView(FULL_VIEW, b, 0)).toEqual(FULL_VIEW);
-    expect(lerpView(FULL_VIEW, b, 1)).toEqual(b);
-    const m = lerpView(FULL_VIEW, b, 0.5);
+    expect(smoothView(FULL_VIEW, b, 0)).toEqual(FULL_VIEW);
+    expect(smoothView(FULL_VIEW, b, 1)).toEqual(b);
+    const m = smoothView(FULL_VIEW, b, 0.5);
     expect(m.zoom).toBeGreaterThan(1);
     expect(m.zoom).toBeLessThan(b.zoom);
   });
