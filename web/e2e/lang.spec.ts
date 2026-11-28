@@ -9,9 +9,14 @@ const CYR = /[Ѐ-ӿ]/;
 
 /** Мова з перемикача шапки; на телефоні він у меню «⋯» шапки (#198). */
 async function pickLang(page: Page, name: string) {
+  await expect(page.locator('header.status')).toBeVisible();
   const menu = page.locator('header.status .st-menubtn');
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name }).click();
+  const phone = await menu.isVisible();
+  if (phone) await menu.click();
+  await page.getByRole('group', { name: /^(Мова інтерфейсу|Interface language)$/ }).getByRole('button', { name }).click();
+  // Меню шапки — накладка під шапкою: закриваємо, щоб не перекривало ряд інструментів карти.
+  if (phone && (await menu.getAttribute('aria-expanded')) === 'true') await page.keyboard.press('Escape');
+  if (phone) await expect(menu).toHaveAttribute('aria-expanded', 'false');
 }
 
 // Видимий текст ряду інструментів, карти (зона, панелі малювання й підкладки), шарів і легенди.
