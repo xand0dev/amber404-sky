@@ -20,6 +20,12 @@
 | 2026-11-27 22:15–22:24 Київ | Максим | Claude Code / Claude Opus 5.5 | #4 шаблон розмов з операторами: OPSEC, питання, картки (розмови — людина) | `docs/pitch/interviews.md` | guard: own F1; CI зелений; жодних вигаданих розмов | #90 |
 | 2026-11-27 22:30–22:54 Київ | Максим | Claude Code / Claude Opus 5.5 | #93 план Б §12: цілий попередній прогноз з Pages ≤ 12 год, `_fetchedAt`; рішення F0 — #95 | `pipeline/sky/forecast/fetch.py`, `pipeline/tests/forecast/test_fallback.py` | 7 тестів (наскрізно через `build()`); pytest 105 passed; живі Pages → OK; CI зелений | #96 |
 | 2026-11-27 22:55–23:15 Київ | Максим | Claude Code / Claude Opus 5.5 | аудит F1 за Конституцією: spec ← план Б і #4, пропущені рядки AI_LOG, точний час рядків, питання F0 про назву файлу в AC | `specs/F1/spec.md`, `docs/AI_LOG.md` | повний `make check` локально (Windows) зелений: pytest 105, vitest 350, build | #106 |
+| 2026-11-27 23:47–23:50 Київ | Максим | Claude Code / Claude Opus 5.5 | шпаргалка F1 до пітчу й порядок денний синку сб 10:00 | `specs/F1/pitch-notes.md`, `specs/F1/sync-sat-10.md` | числа — з коду й живих прогонів 27.11; guard own | #111 |
+| 2026-11-28 00:09–00:12 Київ | Максим | Claude Code / Claude Opus 5.5 | синк сб 10:00 — оновлено стан F3 з GitHub | `specs/F1/sync-sat-10.md` | guard own | #115 |
+| 2026-11-28 00:24–00:26 Київ | Максим | Claude Code / Claude Opus 5.5 | #4 розмови: один список питань | `docs/pitch/interviews.md` | guard own; розмов не вигадано | #120 |
+| 2026-11-28 13:50–13:55 Київ | Максим | Claude Code / Claude Opus 5.5 | #139 B1/B2: 429 → `Retry-After` / ≥ 60 с, бюджет пауз 15 хв, пауза 10 с, фінальна спроба пакетів (цілим або `None`) | `pipeline/sky/forecast/fetch.py`, `pipeline/tests/forecast/`, `specs/F1/spec.md` | pytest зелений; CI зелений; після мержу `openmeteo ok`, 100 % не null | #148 |
+| 2026-11-28 14:10–14:12 Київ | Максим | Claude Code / Claude Opus 5.5 | #4 анкета оператора 1 (Google Форма, анонімно): відповіді дослівно й висновки | `docs/pitch/interviews.md` | OPSEC перевірено; цитата зі згодою; нічого не тлумачено | #149 |
+| 2026-11-28 22:33–22:37 Київ | Максим | Claude Code / Claude Opus 5.5 | #139 C: план Б і для `partial` — бракує > 10 % сітки → цілий попередній повний прогноз ≤ 12 год, без змішування | `pipeline/sky/forecast/fetch.py`, `pipeline/tests/forecast/test_fallback.py`, `specs/F1/spec.md` | pytest 144 passed; ruff; CI зелений | #195 |
 
 ## F2
 
