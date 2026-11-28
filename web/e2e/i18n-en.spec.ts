@@ -73,7 +73,8 @@ test('EN: головний екран, панель, «⋯», підкладка
   await expect(page.locator('.panel')).toContainText(/\d h\b/);
   // Збережене й форма свого дрона.
   await page.getByRole('button', { name: 'Save weather' }).click();
-  await page.getByRole('button', { name: 'Set up my drone' }).click();
+  // Форма свого дрона — <details> із <summary>, вже розгорнута вище разом з рештою розгорток панелі.
+  await expect(page.locator('.panel summary', { hasText: 'Set up my drone' })).toBeVisible();
   await scan('panel');
   // Підказка при наведенні (десктоп).
   if (page.viewportSize()!.width >= 1280) {
