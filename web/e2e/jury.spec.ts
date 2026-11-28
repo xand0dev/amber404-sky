@@ -12,8 +12,8 @@ const VIEWS = [
 ] as const;
 
 const TXT = {
-  uk: { skip: 'Пропустити', tour: 'Як це працює', go: 'Можна летіти', play: 'Програти 48 год', pause: 'Пауза', more: 'Ще інструменти', demo: '▶ Демо', climate: 'Клімат Copernicus ERA5', poltava: 'Полтава', step: (n: number) => `${n} з 5` },
-  en: { skip: 'Skip', tour: 'How it works', go: 'Can fly', play: 'Play 48 h', pause: 'Pause', more: 'More tools', demo: '▶ Demo', climate: 'Copernicus ERA5 climate', poltava: 'Poltava', step: (n: number) => `${n} of 5` },
+  uk: { skip: 'Пропустити', tour: 'Як це працює', go: 'Можна летіти', play: 'Програти 48 год', pause: 'Пауза', more: 'Ще інструменти', demo: 'Демо', climate: 'Клімат Copernicus ERA5', poltava: 'Полтава', step: (n: number) => `${n} з 5` },
+  en: { skip: 'Skip', tour: 'How it works', go: 'Can fly', play: 'Play 48 h', pause: 'Pause', more: 'More tools', demo: 'Demo', climate: 'Copernicus ERA5 climate', poltava: 'Poltava', step: (n: number) => `${n} of 5` },
 } as const;
 
 /** SPEC §3 крок 3: «під Полтавою». */
@@ -96,11 +96,13 @@ for (const v of VIEWS) {
         const point = page.locator('.panel .point');
         await expect(point.locator('h2')).toHaveText(L.poltava);
         const verdict = point.locator('[data-testid=point-level]');
-        const reasons = point.locator('.reasons');
+        // #171: причини — рядок «чому» в герої й чипи (найгірша перша), окремого списку .reasons більше немає.
+        const reasons = point.getByTestId('hero-why');
+        const chips = page.getByTestId('chips');
         const win = point.locator('.win');
         // Телефон: панель під картою — щонайбільше один скрол до неї, далі все в одному екрані.
         if (v.hasTouch) await point.evaluate((e) => e.scrollIntoView({ block: 'start' }));
-        for (const [name, el] of [['вердикт', verdict], ['причини', reasons], ['вікно', win]] as const) {
+        for (const [name, el] of [['вердикт', verdict], ['причини', reasons], ['чипи', chips], ['вікно', win]] as const) {
           await expect(el, name).toBeVisible();
           await expect(el, name).toBeInViewport({ ratio: 1 });
         }
@@ -130,12 +132,12 @@ for (const v of VIEWS) {
         // 7. «⋯» → «▶ Демо» доходить до кінця.
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.getByRole('button', { name: L.more }).click();
-        await page.getByRole('button', { name: L.demo }).click();
+        await page.getByRole('button', { name: L.demo, exact: true }).click();
         const cap = page.locator('.demo-cap');
         await expect(cap).toBeVisible();
         // Те, про що говорить підпис, видно повністю й не під ним: вердикт і вікно (крок 3), клімат ERA5 (крок 5).
         await expect(cap).toContainText(L.step(3), { timeout: 15_000 });
-        for (const sel of ['.panel .point [data-testid=point-level]', '.panel .point .reasons', '.panel .point .win']) {
+        for (const sel of ['.panel .point [data-testid=point-level]', '.panel .point [data-testid=hero-why]', '.panel .point .win']) {
           await expect.poll(() => hidden(page, sel), { message: `демо, крок 3: ${sel}`, timeout: 4_000 }).toBe('');
         }
         await expect(cap).toContainText(L.step(5), { timeout: DEMO_TOTAL_MS });

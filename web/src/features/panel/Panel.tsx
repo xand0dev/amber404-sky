@@ -57,6 +57,8 @@ export function PointView({ city, lat, lon, altM, wx, verdict, windowText, prof,
       </div>
       {/* #151: вердикт людською мовою одразу під заголовком і «Що це?» — оператор не зрозумів GO / CAUTION / NO-GO. */}
       <p className={`vexp lv-b-${verdict.level}`} data-testid="verdict-explain">{L(`v.${verdict.level}`, { drone: profileName(prof, lang), alt: altM })}</p>
+      {/* #202: «Найближче вікно» — одразу під вердиктом, щоб на 1280×800 і телефоні його було видно без прокрутки. */}
+      <p className="win"><span>{L('window')}</span> {windowText}</p>
       <details className="pdetails vwhat">
         <summary>{L('v.what')}</summary>
         <p className="pnote" data-testid="verdict-how">{L('v.how')}</p>
@@ -78,7 +80,6 @@ export function PointView({ city, lat, lon, altM, wx, verdict, windowText, prof,
         <div><dt>{L('kp')}</dt><dd>{n(wx.kp)}</dd></div>
         <div><dt>{L('galileo')}</dt><dd>{wx.galVisible ?? '—'} <small>· PDOP {n(wx.galPdop)}</small></dd></div>
       </dl>
-      <p className="win"><span>{L('window')}</span> {windowText}</p>
       {/* Issue #87 AC2: ліміти й джерело лімітів (assumption) — у «Деталі». */}
       <details className="pdetails">
         <summary>{L('details')}</summary>
