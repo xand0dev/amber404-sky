@@ -7,6 +7,13 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('amb
 
 const CYR = /[Ѐ-ӿ]/;
 
+/** Мова з перемикача шапки; на телефоні він у меню «⋯» шапки (#198). */
+async function pickLang(page: Page, name: string) {
+  const menu = page.locator('header.status .st-menubtn');
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name }).click();
+}
+
 // Видимий текст ряду інструментів, карти (зона, панелі малювання й підкладки), шарів і легенди.
 const mapText = (page: Page) => page.evaluate(() =>
   ['.mapbarwrap', 'main.mapwrap', '.layers', 'figure.legend']
@@ -18,7 +25,7 @@ const cyrLines = (text: string) => text.split('\n').filter((l) => CYR.test(l));
 test('EN: карта, зона, малювання, підкладка, шари й легенда — без кирилиці', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('header.status')).toBeVisible();
-  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name: 'EN' }).click();
+  await pickLang(page, 'EN');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   // Меню «⋯» (на телефоні там «Зона»), підпис зони розгорнуто.
@@ -47,7 +54,7 @@ test('EN: карта, зона, малювання, підкладка, шари
 
 test('EN: доступні імена кнопок масштабу, шарів і інструментів — англійською', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name: 'EN' }).click();
+  await pickLang(page, 'EN');
   for (const name of ['Zoom in', 'Zoom out', 'To zone', 'Ukraine', 'Drawing', 'Underlay']) {
     await expect(page.getByRole('button', { name, exact: true }), name).toBeAttached();
   }

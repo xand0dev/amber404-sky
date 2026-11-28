@@ -1,17 +1,24 @@
 // Англійська в карті, шарах і смузі годин (issue #116, F3): після EN — без кирилиці у видимому тексті
 // й у доступних іменах (aria-label, title) ряду інструментів, карти, легенди й смуги годин.
 // Назви міст малюються на canvas — їх перевіряє unit-тест map/translit.test.ts.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Онбординг першого відкриття (#166) лягає поверх карти — у цих тестах його вже пройдено.
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('amber404.tour', '1')));
 
 const CYR = /[Ѐ-ӿ]/;
 
+/** Мова з перемикача шапки; на телефоні він у меню «⋯» шапки (#198). */
+async function pickLang(page: Page, name: string) {
+  const menu = page.locator('header.status .st-menubtn');
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name }).click();
+}
+
 test('EN: смуга годин, ряд інструментів, карта й легенда — без кирилиці в тексті й aria-label/title', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('header.status')).toBeVisible();
-  await page.getByRole('group', { name: 'Мова інтерфейсу' }).getByRole('button', { name: 'EN' }).click();
+  await pickLang(page, 'EN');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const bad = await page.evaluate((re) => {
     const cyr = new RegExp(re);

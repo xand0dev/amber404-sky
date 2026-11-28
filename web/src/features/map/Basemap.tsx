@@ -2,7 +2,9 @@
 // Окремий canvas під canvas.map у спільній проєкції (#64); вибір і прозорість — у localStorage; атрибуція — у куті карти.
 // Issue #130: вибір відкриває кнопка «Підкладка» в ряду інструментів; кнопку форми «Своя карта» (Overlay, F0) ховає CSS,
 // а форму відкриваємо її ж кліком лише після вибору «Своя карта». OK, Esc чи клік поза вікном закривають вибір.
-import { useEffect, useRef, useState } from 'react';
+// Issue #198: на телефоні атрибуція згорнута в кнопку «ⓘ Джерела» (ще тап або Esc — згорнути), на десктопі текст видно завжди
+// (basemap.css). На знімку 📷 атрибуція повна — SnapButton бере її з attribution(), не з екрана.
+import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../../app/lang';
 import { useView } from '../../app/view/view';
 import { makeProjection } from '../../core';
@@ -18,9 +20,9 @@ const ONLINE_TRANSP = 70;
 import './basemap.css';
 
 const TXT = {
-  uk: { btn: 'Підкладка', menu: 'Підкладка', op: 'Прозорість погоди', own: 'Файл і прив’язка', online: 'Онлайн — детально до вулиць',
+  uk: { btn: 'Підкладка', menu: 'Підкладка', src: 'Джерела', srcName: 'Джерела карти', op: 'Прозорість погоди', own: 'Файл і прив’язка', online: 'Онлайн — детально до вулиць',
     warn: 'Сервер карти бачить, який район ви дивитесь. Не вмикайте там, де це небезпечно. Після перезапуску — знову офлайн.' },
-  en: { btn: 'Underlay', menu: 'Basemap', op: 'Weather transparency', own: 'File and anchors', online: 'Online — street-level detail',
+  en: { btn: 'Underlay', menu: 'Basemap', src: 'Sources', srcName: 'Map sources', op: 'Weather transparency', own: 'File and anchors', online: 'Online — street-level detail',
     warn: 'The map server sees which area you view. Do not use where that is unsafe. Back to offline after restart.' },
 };
 const ICON: Record<BaseId, string> = { none: '∅', relief: '⛰', satellite: '🛰', own: '▦', satlive: '🛰', streets: '🗺' };
@@ -40,6 +42,8 @@ export function Basemap() {
   const { lang } = useT();
   const tx = TXT[lang];
   const [open, setOpen] = useState(false);
+  const [attrOpen, setAttrOpen] = useState(false);
+  const attrId = useId();
   const [size, setSize] = useState<[number, number]>([0, 0]);
 
   // Обрана підкладка — атрибут mapwrap: CSS ховає «Свою карту», коли обрано іншу (basemap.css).
@@ -125,6 +129,13 @@ export function Basemap() {
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
 
+  useEffect(() => {
+    if (!attrOpen) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAttrOpen(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [attrOpen]);
+
   const toggle = () => { if (!open) ownForm(false); setOpen(!open); };
   const setupOwn = () => { setOpen(false); ownForm(true); };
   // Детальна онлайн-підкладка під густим полем погоди — каша: піднімаємо прозорість погоди до 70 %, якщо вона нижча.
@@ -137,7 +148,12 @@ export function Basemap() {
   return (
     <>
       <canvas ref={ref} className="basemap" aria-hidden="true" hidden={!image} />
-      <p className="baseattr">{attribution(base, lang)}</p>
+      <div className="baseattr" data-open={attrOpen ? '' : undefined}>
+        {/* Доступне ім'я «Джерела карти» містить видимий текст і не плутається з «Джерела · вік» у шапці. */}
+        <button type="button" className="attrbtn" aria-expanded={attrOpen} aria-controls={attrId} aria-label={tx.srcName}
+          onClick={() => setAttrOpen(!attrOpen)}>ⓘ {tx.src}</button>
+        <p id={attrId} className="attrtxt">{attribution(base, lang)}</p>
+      </div>
       <InBar>
         <button ref={btn} type="button" className="basebtn" title={tx.btn} aria-expanded={open} onClick={toggle}>
           <span className="tb-ico" aria-hidden="true">{ICON[base]}</span><span className="tb-txt">{tx.btn}</span>
