@@ -1,7 +1,7 @@
 // Мова інтерфейсу uk/en (issue #44): вибір у localStorage, за замовчуванням — мова браузера (uk → UK, інакше EN).
 // Фічі F3/F4 підхоплюють рядки через useT() — без змін у features/ з боку F0.
 import { createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { detectLang, forecastAge, kyivHM, LANGS, parseLang, t, type Key, type Lang, type Params } from '../core';
+import { detectLang, forecastAge, kyivHM, kyivParts, LANGS, parseLang, t, type Key, type Lang, type Params } from '../core';
 
 export const LANG_KEY = 'amber404.lang';
 
@@ -48,10 +48,9 @@ export function LangToggle() {
   );
 }
 
-const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function kyivDay(iso: string, lang: Lang): string {
-  const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', weekday: 'short' }).format(new Date(iso));
-  return `${t(`day.${WD.indexOf(wd)}` as Key, lang)} ${kyivHM(iso)}`;
+  const p = kyivParts(iso); // #175: кешований форматер замість нового Intl на кожен виклик
+  return `${t(`day.${p.wd}` as Key, lang)} ${p.hm}`;
 }
 
 /** Вікно для польоту (§7.5) у київському часі мовою lang. */
