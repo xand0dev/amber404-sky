@@ -62,7 +62,8 @@ export function ViewControls() {
       if (!pts.delete(e.pointerId) || pts.size) return;
       start = null;
       if (dragged) { lastTap = null; return; }
-      const p = local(e), t = performance.now();
+      // Час самого дотику, а не обробки: важкий рендер після першого тапу не «розриває» подвійний тап.
+      const p = local(e), t = e.timeStamp;
       if (lastTap && t - lastTap.t <= DBL_MS && Math.hypot(p[0] - lastTap.p[0], p[1] - lastTap.p[1]) <= DBL_PX) {
         lastTap = null;
         dragged = true; // другий тап не обирає точку
