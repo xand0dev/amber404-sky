@@ -19,7 +19,9 @@ import './tour.css';
 const TICK_MS = 50;
 /** Що прокрутити у видиму частину на кроці (телефон: панель і смуга годин — під картою). */
 const SCROLL: Record<DemoStepId, string> = { wind: '.mapwrap', go: '.mapwrap', point: '.panel .point', play: '.tl', space: '.panel .climate' };
-const STOP_EVENTS = ['pointerdown', 'keydown', 'wheel'] as const;
+/** Відступ між місцем кроку й підписом, px. */
+const CAP_GAP = 8;
+const STOP_EVENTS =['pointerdown', 'keydown', 'wheel'] as const;
 
 const sameView = (a: View, b: View) => a.lat === b.lat && a.lon === b.lon && a.zoom === b.zoom;
 const search = () => (typeof location === 'undefined' ? '' : location.search);
@@ -77,7 +79,13 @@ function Runner({ startAt, frame, setFrame, stop }: { startAt: number; frame: De
   const id = frame?.id;
   useEffect(() => {
     if (!id) return;
-    document.querySelector(SCROLL[id])?.scrollIntoView?.({ block: 'nearest', behavior: live.current.reduce ? 'auto' : 'smooth' });
+    const el = document.querySelector<HTMLElement>(SCROLL[id]);
+    if (!el) return;
+    // #202: підпис фіксований унизу — місце кроку прокручуємо вище за нього, а не під нього.
+    const cap = document.querySelector<HTMLElement>('.demo-cap');
+    el.style.scrollMarginBottom = cap ? `${window.innerHeight - cap.getBoundingClientRect().top + CAP_GAP}px` : '';
+    el.scrollIntoView?.({ block: 'nearest', behavior: live.current.reduce ? 'auto' : 'smooth' });
+    return () => { el.style.scrollMarginBottom = ''; };
   }, [id]);
 
   return frame ? createPortal(<Caption frame={frame} onSkip={stop} />, document.body) : null;
