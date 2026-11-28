@@ -7,6 +7,7 @@ import { Install, registerSW, useReconnect, useShortcut } from './pwa';
 import { ThemeProvider } from './theme';
 import { LangProvider, useT } from './lang';
 import { Overlay } from './overlay/Overlay';
+import { RouteLayer } from '../features/route/RouteLayer';
 import { ZoneLayer } from './zone/ZoneLayer';
 import { Draw } from './draw/Draw';
 import { ViewCtx, useViewState, type ViewState } from './view/view';
@@ -78,7 +79,7 @@ function Main({ ctx, vctx }: { ctx: Ctx; vctx: ViewState }) {
     <ViewCtx.Provider value={vctx}>
       <div className="shell">
         <StatusBar />
-        <MapFrame><Overlay /><MapView /><ZoneLayer /><Draw /><ViewControls /><Install /><Onboarding /><DemoTour /><About /></MapFrame>
+        <MapFrame><Overlay /><MapView /><ZoneLayer /><RouteLayer /><Draw /><ViewControls /><Install /><Onboarding /><DemoTour /><About /></MapFrame>
         <LayerPicker />
         <Timeline />
         <Panel />
