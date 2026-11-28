@@ -27,7 +27,9 @@ header.status{position:relative;min-width:0;padding:var(--sp-2) var(--sp-3)}
      Поля по вертикалі 4 px: кнопки 44 px + 8 = 52 px; слово із запасним шрифтом може стати у два рядки — до 60 px. */
   header.status{display:flex;align-items:center;gap:var(--sp-1);min-height:0;padding:var(--sp-1) var(--sp-3)}
   .st-top{display:contents}
-  header.status .word{flex:0 1 auto;min-width:0;font-size:min(var(--fs-display),6.4vw);line-height:1.1;overflow-wrap:normal;white-space:normal}
+  /* Слово вердикту — завжди один рядок і ніколи не обрізане: розмір від ширини екрана так, щоб найдовше («НЕМАЄ ДАНИХ»)
+     вміщалось і запасним шрифтом (Verdana) на 375 px; місце віддає «чому» (воно й так згортається до ▾). */
+  header.status .word{flex:none;font-size:min(var(--fs-display),4.6vw);line-height:1.1;white-space:nowrap}
   .status .st-top .badge.mock,.status .st-top .offbadge{flex:none}
   .status .st-more{flex:1 1 0;min-width:24px;order:1}
   .status .st-more summary{justify-content:flex-end}
