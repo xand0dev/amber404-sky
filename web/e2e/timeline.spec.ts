@@ -2,6 +2,8 @@
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 400, height: 800 }, hasTouch: true });
+// Заставка першого відкриття (#166) перекриває смугу — як у решті e2e, тур уже показано.
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('amber404.tour', '1')));
 
 test('400×800: ніч затемнена з ☀/☾, «зараз» видно, перетягування й ←/→ міняють годину, без горизонтального скролу', async ({ page, request }) => {
   // Годинник — на 20 хв після першої години mock-прогнозу, щоб «зараз» потрапило в смугу незалежно від дати збірки.
@@ -33,14 +35,14 @@ test('400×800: ніч затемнена з ☀/☾, «зараз» видно,
   await page.mouse.down();
   for (let i = 1; i <= 6; i++) await page.mouse.move(b1.x + b1.width / 2 + i * 16, y);
   await page.mouse.up();
-  expect(await sel()).toBe('4');
+  await expect.poll(sel).toBe('4');
   // ←/→ як раніше.
   await hour(4).focus();
   await page.keyboard.press('ArrowRight');
-  expect(await sel()).toBe('5');
+  await expect.poll(sel).toBe('5');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
-  expect(await sel()).toBe('3');
+  await expect.poll(sel).toBe('3');
 
   // AC4: якщо в mock є вікно — рамка в межах смуги й підпис «вікно».
   const win = page.getByTestId('win');
