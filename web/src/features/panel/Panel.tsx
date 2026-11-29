@@ -120,7 +120,7 @@ export function Panel() {
     generatedAt: data.meta.generatedAt, mock: data.meta.mock, terrain, reliefRange,
   });
   return (
-    <section className="panel" aria-label="Точка">
+    <section className="panel" aria-label={pt('panel', lang)}>
       {/* Дрон і висота — першими: на телефоні вибір дрона має бути на першому екрані (#143); герой — одразу під ними. */}
       <div className="row">
         <label>{pt('drone', lang)}
