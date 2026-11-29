@@ -20,21 +20,27 @@ test.describe('1280×800', () => {
     await page.goto('./');
     await expect(page.locator('canvas.basemap[data-drawn="relief"]')).toBeVisible();
     await page.waitForTimeout(300);
-    // Віньєтка — напівпрозоре затемнення на canvas.map поверх поля: поза Україною непрозорість canvas більша, ніж у ній.
-    const [pl, ua] = await page.locator('canvas.map').evaluate((cv: HTMLCanvasElement & { unproject?: (x: number, y: number) => [number, number] }) => {
-      const ctx = cv.getContext('2d')!, dpr = cv.width / cv.clientWidth;
-      const [la0, lo0] = cv.unproject!(0, 0), [la1, lo1] = cv.unproject!(cv.clientWidth, cv.clientHeight);
-      /** Медіана альфи в латці 7×7 — тонкі лінії рік і кордонів її не зсувають. */
-      const alpha = (lat: number, lon: number) => {
-        const x = ((lon - lo0) / (lo1 - lo0)) * cv.clientWidth, y = ((lat - la0) / (la1 - la0)) * cv.clientHeight;
-        const d = ctx.getImageData(Math.round(x * dpr) - 3, Math.round(y * dpr) - 3, 7, 7).data;
-        const a: number[] = [];
-        for (let i = 3; i < d.length; i += 4) a.push(d[i]);
-        return a.sort((p, q) => p - q)[a.length >> 1];
-      };
-      return [alpha(51.25, 22.57), alpha(48.9, 27.3)];
+    // #197: у кордоні під полем тепер теж є тінь (canvas.map там непрозорий), тож порівнюємо не альфу canvas,
+    // а світлість того, що бачить людина: знімок екрана (підкладка + поле + віньєтка).
+    const cv = page.locator('canvas.map');
+    const xy = await cv.evaluate((c: HTMLCanvasElement & { unproject?: (x: number, y: number) => [number, number] }) => {
+      const [la0, lo0] = c.unproject!(0, 0), [la1, lo1] = c.unproject!(c.clientWidth, c.clientHeight);
+      return [[51.25, 22.57], [48.9, 27.3]].map(([la, lo]) => [((lo - lo0) / (lo1 - lo0)) * c.clientWidth, ((la - la0) / (la1 - la0)) * c.clientHeight]);
     });
-    expect(pl).toBeGreaterThan(ua + 20);
+    const png = (await page.screenshot({ clip: (await cv.boundingBox())! })).toString('base64');
+    const [pl, ua] = await page.evaluate(async ([b64, ps]) => {
+      const img = new Image();
+      await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${b64}`; });
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d')!; ctx.drawImage(img, 0, 0);
+      /** Медіана світлості в латці 7×7 — тонкі лінії рік і кордонів її не зсувають. */
+      return (ps as number[][]).map(([x, y]) => {
+        const d = ctx.getImageData(Math.round(x) - 3, Math.round(y) - 3, 7, 7).data, v: number[] = [];
+        for (let i = 0; i < d.length; i += 4) v.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        return v.sort((p, q) => p - q)[v.length >> 1];
+      });
+    }, [png, xy] as const);
+    expect(ua).toBeGreaterThan(pl + 10);
   });
 
   test('AC4: пульсуюче кільце над обраною точкою', async ({ page }) => {
