@@ -169,6 +169,12 @@ export function Basemap() {
   return (
     <>
       <canvas ref={ref} className="basemap" aria-hidden="true" hidden={!image} />
+      {/* Ніч: яскравість пікселя → червоний канал, зелений і синій — 0 (basemap.css). */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+        <filter id="amber-night-red" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="0.17 0.34 0.06 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+        </filter>
+      </svg>
       <div className="baseattr" data-open={attrOpen ? '' : undefined}>
         {/* Доступне ім'я «Джерела карти» містить видимий текст і не плутається з «Джерела · вік» у шапці. */}
         <button type="button" className="attrbtn" aria-expanded={attrOpen} aria-controls={attrId} aria-label={tx.srcName}
