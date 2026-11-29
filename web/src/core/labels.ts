@@ -42,10 +42,11 @@ export function placeLabels(items: LabelItem[], W: number, H: number, avoid: Box
   return result;
 }
 
-/** Максимальна пульсація: 10 px × 3.2 (pulse.css), плюс запас 6 px з AC1.
- *  Квадрат навколо кола — консервативний резерв, також для стрілки біля точки. */
+/** Резерв маркера: статичне кільце (радіус 10 px + обвідка) і запас 6 px. Повна пульсація (×3.2, pulse.css) —
+ *  напівпрозора й миттєва; резерв під неї ховав підпис міста під маркером — найчастіше «Київ» на старті. */
+export const MARKER_R = 12 + 6;
 export function markerBounds(x: number, y: number): Box {
-  const r = 10 * 3.2 + 6;
+  const r = MARKER_R;
   return { x: x - r, y: y - r, w: r * 2, h: r * 2 };
 }
 
