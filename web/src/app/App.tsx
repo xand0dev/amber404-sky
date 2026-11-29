@@ -73,10 +73,9 @@ function Shell() {
 }
 
 function Main({ ctx, vctx }: { ctx: Ctx; vctx: ViewState }) {
-  return (
-    <ThemeProvider>
-    <AppCtx.Provider value={ctx}>
-    <ViewCtx.Provider value={vctx}>
+  // Issue #208: розмітка без пропсів — один раз. Зміна вигляду карти (кожен кадр щипка) тоді перемальовує лише шари,
+  // що читають ViewCtx, а не панель, смугу годин і шапку; ті оновлюються через власні контексти (дані, точка, мова, тема).
+  const shell = useMemo(() => (
       <div className="shell">
         <StatusBar />
         <MapFrame><Overlay /><MapView /><ZoneLayer /><RouteLayer /><Draw /><ViewControls /><Install /><Onboarding /><DemoTour /><About /></MapFrame>
@@ -84,6 +83,12 @@ function Main({ ctx, vctx }: { ctx: Ctx; vctx: ViewState }) {
         <Timeline />
         <Panel />
       </div>
+  ), []);
+  return (
+    <ThemeProvider>
+    <AppCtx.Provider value={ctx}>
+    <ViewCtx.Provider value={vctx}>
+      {shell}
     </ViewCtx.Provider>
     </AppCtx.Provider>
     </ThemeProvider>

@@ -9,6 +9,7 @@ import { useView } from '../../app/view/view';
 import { pt as tr } from '../panel/strings';
 import { setRoute, useRoute } from './routeStore';
 import './route.css';
+import { canvasDpr } from '../../ui/dpr';
 
 const inBox = (lat: number, lon: number) => lat >= 44 && lat <= 52.5 && lon >= 22 && lon <= 40.5;
 
@@ -35,7 +36,7 @@ export function RouteLayer() {
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const [W, H] = size, dpr = window.devicePixelRatio || 1;
+    const [W, H] = size, dpr = canvasDpr();
     cv.width = W * dpr; cv.height = H * dpr;
     if (!b || !W || !H) return;
     const ctx = cv.getContext('2d');

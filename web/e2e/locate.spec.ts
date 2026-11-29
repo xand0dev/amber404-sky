@@ -26,10 +26,13 @@ test.describe('«Де я» з дозволом', () => {
     await expect(page.getByTestId('point-level')).toBeVisible();
     await expect(page.getByTestId('verdict-explain')).not.toBeEmpty();
     // Точка — у центрі карти (центрування на позиції).
-    const m = (await page.locator('canvas.map').boundingBox())!;
-    const c = (await page.locator('svg.locate circle.locme').boundingBox())!;
-    expect(Math.abs(c.x + c.width / 2 - (m.x + m.width / 2))).toBeLessThanOrEqual(3);
-    expect(Math.abs(c.y + c.height / 2 - (m.y + m.height / 2))).toBeLessThanOrEqual(3);
+    // Центрування — плавний перехід 350 мс (#174): чекаємо його кінця, а не знімаємо посередині.
+    const off = async () => {
+      const m = (await page.locator('canvas.map').boundingBox())!;
+      const c = (await page.locator('svg.locate circle.locme').boundingBox())!;
+      return Math.max(Math.abs(c.x + c.width / 2 - (m.x + m.width / 2)), Math.abs(c.y + c.height / 2 - (m.y + m.height / 2)));
+    };
+    await expect.poll(off).toBeLessThanOrEqual(3);
     // Стеження вмик/вимик (AC4).
     await btn.click();
     await expect(btn).toHaveAttribute('aria-pressed', 'true');

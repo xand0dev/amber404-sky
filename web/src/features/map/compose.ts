@@ -5,6 +5,7 @@ import type { Bundle } from '../../app/data';
 import type { AppState } from '../../app/state';
 import { makeProjection, type View } from '../../core';
 import { drawWindArrows } from './arrows';
+import { canvasDpr } from '../../ui/dpr';
 
 const LINE = 16, PAD = 8;
 const visible = (el: Element | null): el is HTMLElement => !!el && !(el as HTMLElement).hidden && getComputedStyle(el).display !== 'none';
@@ -31,7 +32,7 @@ async function svgImage(svg: SVGSVGElement, W: number, H: number): Promise<HTMLI
 export async function composeSnapshot(wrap: HTMLElement, data: Bundle, s: AppState, reduce: boolean, lines: string[], view?: View, attr = ''): Promise<Blob> {
   const map = wrap.querySelector<HTMLCanvasElement>('canvas.map');
   if (!map) throw new Error('немає карти');
-  const W = map.clientWidth, H = map.clientHeight, dpr = window.devicePixelRatio || 1;
+  const W = map.clientWidth, H = map.clientHeight, dpr = canvasDpr();
   const stampH = PAD * 2 + LINE * lines.length;
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * dpr); cv.height = Math.round((H + stampH) * dpr);

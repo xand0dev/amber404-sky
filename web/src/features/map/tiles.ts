@@ -28,15 +28,17 @@ export function yToLat(y: number, z: number): number {
 }
 
 /** Рівень тайлів, щоб піксель тайла ≈ фізичному пікселю екрана. pxPerDegLon — css px на 1° довготи. */
+/** Issue #209: DPR понад 1.5 не підвищує рівень — на телефоні (DPR 3) тайлів у 4 рази менше, а різкість та сама на око. */
+export const TILE_DPR_MAX = 1.5;
 export function tileZoom(pxPerDegLon: number, dpr: number, src: TileSource): number {
-  const z = Math.round(Math.log2((pxPerDegLon * dpr * 360) / 256));
+  const z = Math.round(Math.log2((pxPerDegLon * Math.min(dpr, TILE_DPR_MAX) * 360) / 256));
   return Math.min(src.maxZ, Math.max(src.minZ, z));
 }
 
 export interface TileRef { z: number; x: number; y: number; url: string; lat0: number; lat1: number; lon0: number; lon1: number }
 
 /** Тайли, що покривають екран W×H (з запасом в 1 тайл), — не більше `max` (інакше рівень нижче). */
-export function visibleTiles(p: Projection, W: number, H: number, dpr: number, src: TileSource, max = 80): TileRef[] {
+export function visibleTiles(p: Projection, W: number, H: number, dpr: number, src: TileSource, max = 40): TileRef[] {
   const [latT, lonL] = p.unproject(0, 0), [latB, lonR] = p.unproject(W, H);
   const ppd = W / Math.max(1e-9, lonR - lonL);
   for (let z = tileZoom(ppd, dpr, src); z >= src.minZ; z--) {
@@ -54,6 +56,9 @@ export function visibleTiles(p: Projection, W: number, H: number, dpr: number, s
 }
 
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
+/** Issue #209: уже завантажені тайли — синхронно, щоб новий кадр одразу малював готове, а не чекав мікрозадач. */
+const ready = new Map<string, HTMLImageElement>();
+export const cachedTile = (url: string): HTMLImageElement | undefined => ready.get(url);
 /** Тайл з кешем у пам'яті; crossOrigin — щоб знімок карти (canvas → PNG) не «забруднювався». */
 export function loadTile(url: string): Promise<HTMLImageElement | null> {
   let p = cache.get(url);
@@ -62,7 +67,7 @@ export function loadTile(url: string): Promise<HTMLImageElement | null> {
       const im = new Image();
       im.crossOrigin = 'anonymous';
       im.decoding = 'async';
-      im.onload = () => res(im);
+      im.onload = () => { ready.set(url, im); if (ready.size > 600) ready.delete(ready.keys().next().value as string); res(im); };
       im.onerror = () => { cache.delete(url); res(null); };
       im.src = url;
     });
@@ -77,4 +82,23 @@ export function drawTile(ctx: CanvasRenderingContext2D, im: HTMLImageElement, t:
   const [x0, y0] = project(t.lat0, t.lon0), [x1, y1] = project(t.lat1, t.lon1);
   // +0.5 px перекриття — без тонких швів між тайлами.
   ctx.drawImage(im, x0, y0, x1 - x0 + 0.5, y1 - y0 + 0.5);
+}
+
+/** Issue #209: поки тайл не прийшов — збільшений шматок уже завантаженого батьківського тайла (до 4 рівнів вище),
+ *  щоб при наближенні не було порожніх квадратів. Повертає картинку й прямокутник у ній (у px картинки). */
+export function parentTile(src: TileSource, t: Pick<TileRef, 'z' | 'x' | 'y'>, levels = 4): { im: HTMLImageElement; sx: number; sy: number; sw: number } | null {
+  for (let k = 1; k <= levels && t.z - k >= src.minZ; k++) {
+    const pz = t.z - k, px = t.x >> k, py = t.y >> k;
+    const im = ready.get(src.url(pz, px, py));
+    if (!im) continue;
+    const n = 1 << k, sw = im.naturalWidth / n;
+    return { im, sx: (t.x - (px << k)) * sw, sy: (t.y - (py << k)) * sw, sw };
+  }
+  return null;
+}
+
+/** Частина картинки (sx, sy, sw×sw) у прямокутник тайла t. */
+export function drawTilePart(ctx: CanvasRenderingContext2D, im: HTMLImageElement, sx: number, sy: number, sw: number, t: Pick<TileRef, 'lat0' | 'lat1' | 'lon0' | 'lon1'>, project: Projection['project']): void {
+  const [x0, y0] = project(t.lat0, t.lon0), [x1, y1] = project(t.lat1, t.lon1);
+  ctx.drawImage(im, sx, sy, sw, sw, x0, y0, x1 - x0 + 0.5, y1 - y0 + 0.5);
 }

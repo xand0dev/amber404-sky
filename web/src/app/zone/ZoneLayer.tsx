@@ -9,6 +9,7 @@ import { useView } from '../view/view';
 import { InBar } from '../../ui/MapFrame';
 import { zoneFor, zoneShapes, type ZoneState } from './model';
 import './zone.css';
+import { canvasDpr } from '../../ui/dpr';
 
 /** Зона для обраної точки, висоти, години й дрона; null — немає профілю дрона. */
 export function useZone(): ZoneState | null {
@@ -48,7 +49,7 @@ export function ZoneLayer() {
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const [W, H] = size, dpr = window.devicePixelRatio || 1;
+    const [W, H] = size, dpr = canvasDpr();
     cv.width = W * dpr; cv.height = H * dpr;
     if (!on || !z || !W || !H) return;
     const ctx = cv.getContext('2d');

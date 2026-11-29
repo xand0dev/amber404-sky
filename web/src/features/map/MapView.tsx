@@ -3,7 +3,7 @@
 // Issue #100: підкладка (рельєф / супутник) під полем, поле — з повзунком прозорості; ріки й озера — над полем, під частинками.
 // Issue #167: віньєтка поза Україною, кордон з ореолом, більші підписи з м'якою тінню, пульсуюче кільце обраної точки.
 // Issue #197: на «Рельєфі» — тінь тлом теми під полем у кордоні, щоб поле в Україні не «вибілювалось».
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/state';
 import { useView } from '../../app/view/view';
 import { useT } from '../../app/lang';
@@ -25,9 +25,12 @@ import { drawWater, fieldAlpha, IMAGE_BASES, ONLINE, type WaterLine } from './ba
 import { loadWater, useBasemap } from './basemapStore';
 import { dataBox, drawUkraineBorder, drawUnderShade, drawVignette, shadeAlpha, ukraineRings } from './vignette';
 import './pulse.css';
+import { canvasDpr } from '../../ui/dpr';
 
 /** Поле рахуємо в сітці кожні FIELD_PX css-пікселів і згладжуємо при масштабуванні (≤ 300 мс, F3-AC2). */
 const FIELD_PX = 3;
+/** Issue #208: пауза після жесту, після якої — повний кадр. */
+const SETTLE_MS = 160;
 type MapCanvas = HTMLCanvasElement & { unproject?: (x: number, y: number) => [number, number] };
 
 export function MapView() {
@@ -45,15 +48,30 @@ export function MapView() {
   const [water, setWater] = useState<WaterLine[]>([]);
   useEffect(() => { let alive = true; void loadWater().then((w) => { if (alive) setWater(w); }); return () => { alive = false; }; }, []);
 
+  // Issue #208: поки вигляд змінюється (щипок, панорама, «+/−»), малюємо полегшено — поле вдвічі грубше, без води й тіней
+  // підписів; через SETTLE_MS після останньої зміни — один повний кадр. На телефоні це різниця між лагом і 60 fps.
+  const holes = useMemo(() => nodataCells(data, s), [data, s]); // #208: не на кожен кадр жесту
+  const moving = useRef(false);
+  const firstView = useRef(true);
+  const [settled, setSettled] = useState(0);
+  useEffect(() => {
+    if (firstView.current) { firstView.current = false; return; }
+    moving.current = true;
+    const t = setTimeout(() => { moving.current = false; setSettled((n) => n + 1); }, SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [view]);
+
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = canvasDpr();
     const W = cv.clientWidth, H = cv.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
+    // #208: canvas перевиділяємо лише при зміні розміру; інакше — скинути матрицю й очистити (дешевше).
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
     const { project: px, unproject } = makeProjection(W, H, view);
     cv.unproject = unproject;
 
@@ -63,25 +81,26 @@ export function MapView() {
     // Світлий рельєф під полем у кордоні притінюємо (#197) — інакше поле над ним бліде; поверх поля світлого нічого.
     drawUnderShade(ctx, ukr, box, px, colors.base, shadeAlpha(prefs.base, alpha));
     // Плавне поле: значення в кожній точці з core (білінійно), далі згладжене масштабування.
-    const fw = Math.max(1, Math.ceil(W / FIELD_PX)), fh = Math.max(1, Math.ceil(H / FIELD_PX));
+    const lite = moving.current, fpx = lite ? FIELD_PX * 2 : FIELD_PX;
+    const fw = Math.max(1, Math.ceil(W / fpx)), fh = Math.max(1, Math.ceil(H / fpx));
     const off = document.createElement('canvas');
     off.width = fw; off.height = fh;
     const octx = off.getContext('2d');
     if (octx) {
-      const fu = (x: number, y: number) => unproject(x * FIELD_PX, y * FIELD_PX);
+      const fu = (x: number, y: number) => unproject(x * fpx, y * fpx);
       octx.putImageData(new ImageData(fieldPixels(data, s, fw, fh, fu, nodeStep(fu), night), fw, fh), 0, 0);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.globalAlpha = alpha;
-      ctx.drawImage(off, 0, 0, fw * FIELD_PX, fh * FIELD_PX);
+      ctx.drawImage(off, 0, 0, fw * fpx, fh * fpx);
       ctx.globalAlpha = 1;
     }
     // Фокус на Україні (#167): поза кордоном і рамкою даних — затемнення тлом теми (уночі чорне).
     drawVignette(ctx, ukr, box, px, W, H, colors.base);
     // Місця без даних (#140) — штрихування поверх поля, щоб прогалину не плутали з «поле не домалювалось».
-    drawNodata(ctx, nodataCells(data, s), data.meta.grid.step, px, colors.ink, W, H);
+    drawNodata(ctx, holes, data.meta.grid.step, px, colors.ink, W, H);
     ctx.globalAlpha = night ? 0.6 : 1;
     // На онлайн-тайлах вода вже є й точніша — грубі лінії Natural Earth лише заважали б.
-    if (!ONLINE.has(prefs.base)) drawWater(ctx, water, px, night ? colors.ink : undefined);
+    if (!lite && !ONLINE.has(prefs.base)) drawWater(ctx, water, px, night ? colors.ink : undefined);
     ctx.globalAlpha = 1;
 
     for (const f of data.borders.features) {
@@ -104,13 +123,13 @@ export function MapView() {
     ctx.fillStyle = colors.ink;
     for (const [x, y] of pts) ctx.fillRect(x - 2, y - 2, 4, 4);
     ctx.save();
-    ctx.shadowColor = colors.base; ctx.shadowBlur = 4;
+    if (!lite) { ctx.shadowColor = colors.base; ctx.shadowBlur = 4; }
     spots.forEach((sp, i) => {
       if (!sp) return;
       ctx.font = styles[i].font;
       // Два проходи — тінь щільніша під літерами, але без різкого контуру.
       ctx.fillText(names[i], sp.tx, sp.by);
-      ctx.fillText(names[i], sp.tx, sp.by);
+      if (!lite) ctx.fillText(names[i], sp.tx, sp.by);
     });
     ctx.restore();
     // Маркер обраної точки (#167): бурштинове кільце з центром — статична частина (вона ж на знімку 📷);
@@ -124,7 +143,7 @@ export function MapView() {
     ctx.fillStyle = mark; ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     if (pulse.current) pulse.current.style.transform = `translate(${mx}px, ${my}px)`;
-  }, [data, s, reduce, view, lang, alpha, clear, water, night, colors, prefs.base]);
+  }, [data, s, reduce, view, lang, alpha, clear, water, night, colors, prefs.base, settled, holes]);
 
   return (
     <>
