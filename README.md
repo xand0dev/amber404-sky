@@ -31,7 +31,7 @@ AMBER Sky puts both on one screen: **a live wind map of the whole country, at th
 
 | | |
 |---|---|
-| **Wind by altitude, 10 – 1000 m.** Particles flow with the wind at the chosen height; colour shows speed. Layers: wind, *Can fly*, gusts, cloud base, icing, temperature, visibility. | <img src="docs/img/canfly.png" alt="Can fly layer colours the country GO / CAUTION / NO-GO" width="420"> |
+| **Wind by altitude, 10 – 1000 m.** Particles flow with the wind at the chosen height; colour shows speed. Layers: wind, *Can fly*, gusts, cloud base, icing, temperature, visibility. | <img src="docs/img/canfly.png" alt="Can fly layer: the country coloured GO / CAUTION / NO-GO for FPV 7 inch at 70 m" width="420"> |
 | **A verdict for any point.** Tap the map: GO / CAUTION / NO-GO for the chosen drone and altitude, the reasons in plain words, and the next flight window. | <img src="docs/img/desktop.png" alt="Desktop: map, point panel with verdict, reason chips and 12-hour wind chart" width="420"> |
 | **Phone first.** Installable PWA, works offline with the forecast age always visible, red-on-black night mode, Ukrainian and English. | <img src="docs/img/phone.png" alt="Phone layout" width="200"> <img src="docs/img/night.png" alt="Night mode" width="210"> |
 

@@ -31,7 +31,9 @@
 /* Вікно вибору — у куті карти, не на всю карту (400 px і десктоп); якщо карта низька — власна прокрутка. */
 .basepanel{max-height:calc(100% - 16px);overflow:auto}
 /* Ніч (#36, #89): рельєф і супутник — червоні відтінки, без зеленого й синього (нічний зір). */
-:root[data-theme="night"] .basemap{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-38deg) brightness(.75)}
+/* Матриця (svg #amber-night-red у Basemap.tsx): яскравість → лише червоний канал. CSS-фільтри sepia/hue-rotate давали
+   помаранчеві тайли «Вулиць»; тепер будь-яка підкладка, і онлайн теж, — чисто червона. */
+:root[data-theme="night"] .basemap{filter:url(#amber-night-red)}
 
 /* Онлайн-підкладки: окремий підпис і попередження про OPSEC (SPEC §7.6a). */
 .baseonline{grid-column:1/-1;margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--dim)}
