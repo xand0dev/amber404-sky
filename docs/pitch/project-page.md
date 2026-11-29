@@ -86,7 +86,7 @@ This targets the main risk operators named: flying back against the wind on a dr
 
 [IMAGE 12 — `12-route-map.jpg`: route A → B drawn on the map]
 
-[IMAGE 13 — `13-route-panel.jpg`: route result. 21.8 km against the wind is NO-GO for a heavy multirotor: 52 min out versus 14 min of usable battery]
+[IMAGE 13 — `13-route-panel.jpg`: route result. 21.8 km against the wind is NO-GO for a heavy multirotor: 49 min out versus 14 min of usable battery]
 
 ### 6. Seven drone classes, or your own
 
