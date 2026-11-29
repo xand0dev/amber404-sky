@@ -6,7 +6,7 @@
 
 Built on Copernicus and Galileo · runs in any browser · works offline · no account
 
-[![Live demo](https://img.shields.io/badge/live%20demo-xand0dev.github.io%2Famber404--sky-8cbf4f?style=for-the-badge)](https://xand0dev.github.io/amber404-sky/)
+[![Live demo](https://img.shields.io/badge/live%20demo-xand0dev.github.io%2Famber404--sky-8cbf4f?style=for-the-badge)](https://xand0dev.github.io/amber404-sky/) [![Watch the 74-second video](https://img.shields.io/badge/video-74%20s-e0532f?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/DASMqpUohk4)
 
 [![CI](https://github.com/xand0dev/amber404-sky/actions/workflows/ci.yml/badge.svg)](https://github.com/xand0dev/amber404-sky/actions/workflows/ci.yml)
 [![Deploy](https://github.com/xand0dev/amber404-sky/actions/workflows/deploy.yml/badge.svg)](https://github.com/xand0dev/amber404-sky/actions/workflows/deploy.yml)
