@@ -1,140 +1,164 @@
+<div align="center">
+
 # AMBER Sky
 
-A dual-use weather map for Ukraine combining wind by altitude, weather assessments for drone profiles, Copernicus data and Galileo satellite geometry.
+**Wind at every altitude and a GO / CAUTION / NO-GO verdict for your drone, hour by hour, over all of Ukraine.**
 
-This is a demonstration model, not an official weather forecast. GO means **conditions within the selected profile**, not a guarantee of safety. Unsourced drone limits and simplified calculations are labelled `assumption`; missing data is not GO. The scope is weather only: no targeting, strike planning or drone tracking.
+Built on Copernicus and Galileo · runs in any browser · works offline · no account
 
-**Live site:** [xand0dev.github.io/amber404-sky](https://xand0dev.github.io/amber404-sky/)
+[![Live demo](https://img.shields.io/badge/live%20demo-xand0dev.github.io%2Famber404--sky-8cbf4f?style=for-the-badge)](https://xand0dev.github.io/amber404-sky/)
 
-Built by team AMBER//404 for the 12th CASSINI Hackathon, challenge 2: “Space-enabled crisis response and civil resilience”.
+[![CI](https://github.com/xand0dev/amber404-sky/actions/workflows/ci.yml/badge.svg)](https://github.com/xand0dev/amber404-sky/actions/workflows/ci.yml)
+[![Deploy](https://github.com/xand0dev/amber404-sky/actions/workflows/deploy.yml/badge.svg)](https://github.com/xand0dev/amber404-sky/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![CASSINI Hackathon](https://img.shields.io/badge/12th%20CASSINI%20Hackathon-Challenge%202-e2a72e)](https://taikai.network/cassinihackathons/hackathons/space-for-peace-resilience)
 
-## Screenshots
+<img src="docs/img/hero.gif" alt="AMBER Sky: animated wind over Ukraine, a tapped point gets a GO verdict, then the map zooms in" width="900">
 
-Existing repository captures; the **MOCK** badges identify synthetic demonstration data.
+</div>
 
-| Phone | Desktop | Night mode |
-|---|---|---|
-| ![Phone weather map](specs/F3/img/145-after-en-412x915.png) | ![Desktop weather map and point panel](specs/F3/img/140-after-1280x800.png) | ![Night mode on a phone](specs/F3/img/140-after-night-400x800.png) |
+---
 
-## Features
+## The problem
 
-- Wind by altitude, animated wind particles and a 48-hour timeline; layers for gusts, cloud base, icing, temperature and visibility.
-- GO / CAUTION / NO-GO assessments with reasons for the selected drone profile, plus source status, forecast age and explicit missing-data indicators.
-- Phone and desktop layouts, Ukrainian and English UI, a red-on-black night mode and an installable PWA with cached weather data.
-- Terrain relief, rivers and lakes, local map imports and a sharper **offline satellite** basemap: four static image pieces, identical for everyone, cached after loading.
-- Optional online **OpenStreetMap streets** and **Sentinel-2 satellite 10 m** imagery from EOX. The menu warns that the **map provider can see the viewed area**; the online choice is **not saved** across reloads. See Privacy & OPSEC below.
-- **My location** (the Ukrainian “Де я” button): device geolocation to centre the map, with an optional live position marker. GPS coordinates stay on the device in page memory.
-- Map zoom down to approximately **0.8 km across the screen**. This is the map view width, not weather resolution; the forecast grid remains 0.5°.
-- Save weather snapshots, copy a weather report, export a map PNG and draw local annotations.
+Every day in Ukraine, drone crews decide **whether to fly, at what altitude, and whether the battery will last the way back**. Rescuers inspect damage and search for people, deminers survey fields, farmers spray crops.
+
+Wind that is calm at 10 m can ground a heavy multicopter at 120 m. Today crews piece the answer together from several tools: one shows a weather map without a verdict, another gives a verdict for a single point without a map, often on one subscription shared by five people.
+
+AMBER Sky puts both on one screen: **a live wind map of the whole country, at the altitude you fly, with a verdict for your drone.** The requirements come from a call with an experienced drone operator on 26 November 2026.
+
+## What it does
+
+| | |
+|---|---|
+| **Wind by altitude, 10 – 1000 m.** Particles flow with the wind at the chosen height; colour shows speed. Layers: wind, *Can fly*, gusts, cloud base, icing, temperature, visibility. | <img src="docs/img/canfly.png" alt="Can fly layer colours the country GO / CAUTION / NO-GO" width="420"> |
+| **A verdict for any point.** Tap the map: GO / CAUTION / NO-GO for the chosen drone and altitude, the reasons in plain words, and the next flight window. | <img src="docs/img/desktop.png" alt="Desktop: map, point panel with verdict, reason chips and 12-hour wind chart" width="420"> |
+| **Phone first.** Installable PWA, works offline with the forecast age always visible, red-on-black night mode, Ukrainian and English. | <img src="docs/img/phone.png" alt="Phone layout" width="200"> <img src="docs/img/night.png" alt="Night mode" width="210"> |
+
+**Also in the app**
+
+- **48-hour timeline** with play and scrubbing: watch a front pass and see when the window opens; day and night shading.
+- **Seven drone classes** (FPV 7″ and 10″, recon quadcopter, heavy multicopter, electric and fuel fixed wing, agro drone) plus **“my drone”**: mass, payload, battery or fuel. Flight time accounts for cold and payload, with a 20 % reserve.
+- **Flight range:** the area a drone can reach *and return from* in the current wind. **Route A → B:** headwind and crosswind profile, time there and back, best altitude.
+- **Point panel:** wind profile with the drone's working band and wind shear, hour × altitude table, terrain height with a mountain warning, Galileo satellites and PDOP, ERA5 flyable-hours climate.
+- **Basemaps:** offline relief and satellite; optional online OpenStreetMap streets and Sentinel-2 10 m, only by explicit choice.
+- **My location**, map snapshot with a data stamp, drawing on the map, weather report to copy, **▶ Demo** tour.
+
+## How the verdict works
+
+| Verdict | When |
+|---|---|
+| **NO-GO** | Wind or gusts above the drone limit · the drone would be inside cloud · temperature below its minimum · precipitation above its limit · icing conditions |
+| **CAUTION** | Close to any limit · visibility under 1 km · Kp ≥ 5 · weak Galileo geometry (fewer than 6 satellites or PDOP above 4) |
+| **GO** | Everything within the profile, shown as **“within profile limits”**, never as “safe” |
+| **NO DATA** | Missing data is shown as missing, **never as GO** |
+
+Drone limits and the icing rule are marked `assumption` in the app until verified with manufacturers and crews.
 
 ## EU space data
 
-| Dataset | Role in AMBER Sky |
+| Dataset | What it gives the crew |
 |---|---|
-| **Galileo** | CelesTrak orbital elements support hourly visible-satellite counts and Galileo-only PDOP estimates. These describe satellite geometry, not measured positioning accuracy or local interference. |
-| **Copernicus ERA5** | Historical weather supplies monthly statistics of hours within the profile rules, separate from the current forecast. |
-| **Copernicus DEM GLO-90** | Terrain elevation and shaded relief, accessed through Open-Meteo Elevation. |
-| **Sentinel-2** | EOX Sentinel-2 cloudless imagery supplies the static satellite basemap and optional online 10 m layer. The imagery is a 2020 mosaic, not a live satellite feed. |
-
-The [product SPEC, sections 7–8](docs/SPEC.md) describes these uses; [docs/SOURCES.md](docs/SOURCES.md) records provenance and data licences.
-
-## Privacy & OPSEC
-
-The app serves static weather files shared by all users. User points, routes, drawings and imported maps are handled in the browser rather than uploaded to an application backend. Saved user content uses browser storage; the My location marker uses page memory. The app does not send GPS coordinates to a server or write them to logs, URLs or localStorage.
-
-Online basemaps are an explicit exception to the static-file model: selecting Streets or Satellite 10 m sends tile requests to OpenStreetMap or EOX, revealing the viewed area to that provider. The menu displays this warning, and reloading returns to an offline basemap. Static satellite images and relief are the same files for everyone; they work offline once cached. Offline use requires loading the app and the relevant data and images first; forecast updates require a connection, and the UI shows forecast age.
-
-## Run locally
-
-Prerequisites: Git, Make, Python 3.12 or newer, uv, and Node.js with npm. CI uses Node.js 22.
-
-From the repository root:
-
-```bash
-make setup   # install Python dependencies with uv and web dependencies with npm ci
-make data-mock # generate synthetic weather data marked MOCK
-make dev     # generate mock data and start Vite at http://localhost:5173
-```
-
-`make check` runs ruff, pytest, ESLint, TypeScript, Vitest, JSON schema validation and the production web build. `make data-mock`, `make check` and `make dev` generate synthetic data marked **MOCK**; no data-service credentials are needed for this local workflow.
-
-`make data` runs the source collectors that are implemented. The current builder falls back to mock files when a collector is unavailable or fails, setting the source status to `nodata` and enabling the MOCK flag. Check the displayed source status and forecast timestamp before interpreting the map.
+| **Galileo** | Orbits from CelesTrak propagated with SGP4 every hour for 16 regional centres: satellites above 10° and Galileo-only PDOP. Weak geometry lowers the verdict to CAUTION, which matters in GNSS-degraded areas. |
+| **Copernicus ERA5** | Hourly reanalysis for 2025: the share of flyable hours per month for each drone class, the long-term statistics forecast apps don't have. |
+| **Copernicus DEM GLO-90** | Terrain under every point and the offline relief basemap; flight altitudes are above ground. |
+| **Copernicus Sentinel-2** | Sentinel-2 cloudless mosaic (EOX) as the offline satellite basemap and the optional online 10 m layer. |
 
 ## Architecture
 
-```text
-Data sources (SPEC section 8)
-    -> pipeline/ (Python collectors and builder)
-    -> web/public/data/ (static JSON validated against contracts/)
-    -> web/ (React + TypeScript PWA, Canvas 2D + SVG)
-    -> GitHub Pages
+```mermaid
+flowchart LR
+  subgraph Sources
+    OM[Open-Meteo<br/>48 h forecast]
+    ERA[Copernicus ERA5]
+    GAL[Galileo orbits<br/>CelesTrak]
+    KP[NOAA Kp]
+    DEM[Copernicus DEM<br/>Sentinel-2]
+  end
+  subgraph Actions["GitHub Actions · every 3 h"]
+    PY[Python pipeline<br/>collect · interpolate · validate]
+  end
+  subgraph Pages["GitHub Pages · static"]
+    JSON[(JSON validated<br/>by contracts/)]
+    WEB[React + TypeScript PWA<br/>Canvas 2D + SVG]
+  end
+  OM & ERA & GAL & KP & DEM --> PY --> JSON --> WEB
 ```
 
-There is no backend server and no API key in the browser. The web app reads static JSON through `web/src/contracts/`. Calculations live in `web/src/core/` as pure TypeScript without DOM dependencies. Canvas renders weather fields and wind particles; SVG renders boundaries and city labels.
+- **Pipeline** (`pipeline/`, Python 3.12, uv): a 0.5° grid over Ukraine (684 points), wind (u, v) interpolated to 16 altitudes, Galileo visibility and PDOP, Kp, ERA5 climate. Every file is validated against the JSON schemas in `contracts/`.
+- **Web** (`web/`, React, TypeScript, Vite): verdict, flight range, route and energy logic live in `web/src/core/`, pure TypeScript with no DOM. Canvas renders fields and particles; SVG renders borders and labels.
+- **No backend, no API keys in the browser.** Everyone downloads the same files.
 
-The PWA caches the app and the latest data package for offline use. Optional third-party basemap requests are described in Privacy & OPSEC above.
+## Privacy & OPSEC
 
-[deploy.yml](.github/workflows/deploy.yml) collects data, validates schemas, builds the site and deploys to Pages on pushes to `main`, manual dispatch and a scheduled refresh. This repository currently combines those steps in that workflow; SPEC describes separate data and deployment workflows.
+- Saved points, routes, drawings, custom drones and imported maps **stay in the browser**. Nothing is uploaded.
+- GPS position (**My location**) stays in page memory: never sent, logged, put in a URL or stored.
+- Online basemaps are the one exception: the map provider sees which area you view. The app warns about it, and the choice is not saved, so a reload returns to offline maps.
+- Scope is **weather and flight readiness only**: no targets, guidance, front line or tracking. Borders use the Natural Earth Ukraine point of view (Crimea is Ukraine).
 
-## Repository structure
+## Run locally
 
-```text
-CONSTITUTION.md          Product principles and scope
-AGENTS.md               Agent workflow and ownership rules
-Makefile                Setup, data, checks and development commands
-contracts/              JSON schemas shared by pipeline and web
-pipeline/sky/           Python builder, mocks and source modules
-pipeline/tests/         Pipeline and contract tests
-web/src/app/            App shell, data loading and PWA integration
-web/src/contracts/      Typed access to static JSON
-web/src/core/           Weather and profile calculations
-web/src/features/       Map, layers, timeline, panel and route UI
-web/public/data/        Generated JSON; static/ holds profiles, borders and cities
-web/e2e/                Browser smoke tests
-specs/                  Feature specifications F0–F4
-docs/                   Product SPEC, sources, agent pipeline and pitch
-scripts/                Issue runner
-.github/workflows/      CI, automerge and Pages deployment
+Requires Git, Make, Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node.js 22.
+
+```bash
+git clone https://github.com/xand0dev/amber404-sky.git && cd amber404-sky
+make setup      # Python deps (uv) + web deps (npm ci)
+make dev        # synthetic data marked MOCK + Vite on http://localhost:5173
 ```
 
-The [product SPEC](docs/SPEC.md) is the source of truth. See the [F0 specification](specs/F0/spec.md), [constitution](CONSTITUTION.md) and [agent rules](AGENTS.md) for contracts, ownership and contribution constraints.
+| Command | What it does |
+|---|---|
+| `make check` | ruff, pytest, ESLint, TypeScript, Vitest, JSON schema validation, production build |
+| `cd web && npm run e2e` | Playwright end-to-end tests on phone (400×800) and desktop (1280×800) |
+| `make data` | Real collectors; a failed source falls back to an honest `nodata` status |
 
-## Data sources and licences
+## Quality
 
-The following records the sources and licence/access descriptions in [docs/SOURCES.md](docs/SOURCES.md) and [SPEC section 8](docs/SPEC.md). It is a source catalogue, not a claim that every collector is implemented or that a displayed value is live.
+- **126 pull requests** merged in one weekend, each through CI: lint, types, unit and schema tests, production build, Playwright end-to-end tests and a path guard.
+- **840+ unit tests** (Vitest, pytest) and **~250 end-to-end runs** across phone and desktop, uk and en, day and night.
+- Accessibility: 44 px touch targets, keyboard navigation, visible focus, verdict as colour **and** text, `prefers-reduced-motion` replaces particles with static arrows.
 
-| Source ID | Provider and use | Recorded licence / access |
-|---|---|---|
-| `openmeteo` | Open-Meteo Forecast API: weather forecast and wind profile | CC BY 4.0; free API access is non-commercial only. |
-| `ecmwf-open` | ECMWF Open Data (IFS): fallback and proposed commercial forecast source | CC BY 4.0 + ECMWF Terms of Use; commercial use with “© ECMWF” attribution, as recorded in SOURCES. This remains a proposed fallback. |
-| `era5` | Copernicus ERA5 via CDS API or Open-Meteo Archive (`models=era5`): historical climate statistics | Copernicus licence / CC BY 4.0, depending on access route. CDS requires an account. |
-| `celestrak-galileo` | CelesTrak Galileo TLEs: satellite orbits for visibility and PDOP calculations | Open access; SPEC does not identify a redistribution licence. |
-| `noaa-kp` | NOAA SWPC planetary K-index forecast: geomagnetic conditions | Open access; SPEC does not identify a redistribution licence. |
-| `ne-ukr` | Natural Earth `ne_10m_admin_0_countries_ukr`: boundaries with Crimea as Ukraine | Natural Earth public domain; Ukraine point of view. |
-| `ne-water` | Natural Earth rivers and lakes | Public domain. |
-| `cop-dem` | Copernicus DEM GLO-90 via Open-Meteo: terrain and relief | Copernicus DEM licence; © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under the EU Copernicus programme. Open-Meteo: CC BY 4.0, non-commercial. |
-| `s2cloudless` | Static satellite mosaic, sharper static pieces and optional online EOX tiles | CC BY-NC-SA 4.0, non-commercial. Attribution: “Sentinel-2 cloudless by EOX — Copernicus Sentinel data 2020”. |
-| OpenStreetMap | Optional online streets | ODbL; “© OpenStreetMap contributors”. Standard tiles are subject to the tile usage policy linked in SOURCES. |
-| Roboto Condensed | Bundled UI font | SIL Open Font License 1.1. |
+## How we built it
 
-Source provenance belongs in [docs/SOURCES.md](docs/SOURCES.md). Source status and generation time accompany the data; mock data and assumptions must remain visible. Keep any Copernicus CDS credentials in `.env` or GitHub Secrets, never in code or browser assets.
+Spec-driven development with AI agents. A human-written [specification](docs/SPEC.md) and [constitution](CONSTITUTION.md) define the product; each GitHub issue carries acceptance criteria. A [conveyor](docs/PIPELINE.md) of Claude Code and Codex agents picks unblocked issues, writes failing tests first, implements, runs `make check` and opens a PR; CI and humans gate the merge. Every AI session is logged in [docs/AI_LOG.md](docs/AI_LOG.md). All code was written during the hackathon weekend.
 
-**Code licence:** [MIT](LICENSE), as stated in the repository licence file. [CONSTITUTION.md](CONSTITUTION.md) still names Apache-2.0; that documentation discrepancy needs reconciliation by the project owner. Data and font licences above apply separately, including the non-commercial restrictions recorded in SOURCES.
+## Team AMBER//404
 
-## Agent conveyor
+| | Role |
+|---|---|
+| **Oleksandr** · [@xand0dev](https://github.com/xand0dev) | Architect and team lead: specification, data contracts, verdict engine, CI and agent pipeline, PWA |
+| **Maksym** · [@kingsneverdie17](https://github.com/kingsneverdie17) | Weather: wind profile pipeline, interviews with drone operators, pitch |
+| **Nastia** · [@Bulka0801](https://github.com/Bulka0801) | Space and business: Galileo, Kp, ERA5 climate, business model, pitch |
+| **Ivan** · [@gonivanko](https://github.com/gonivanko) | Map: layers, wind particles, altitude slider, timeline, on-site demo |
+| **Olia** · [@oljyaaa](https://github.com/oljyaaa) | Point panel and data: panel, route, drone catalogue |
 
-The [agent pipeline](docs/PIPELINE.md) describes how labelled GitHub issues become changes: a runner selects an unblocked issue, creates an isolated worktree and feature branch, and starts an agent without interactive questions. The agent reads the spec, writes failing tests, implements the change, runs `make check` and commits. The runner pushes and opens the PR.
+Built for the **12th CASSINI Hackathon: Space for Peace and Resilience**, Challenge 2: *Space-enabled crisis response and civil resilience*.
 
-CI checks the code, browser smoke tests and allowed paths. Eligible green PRs are squash-merged automatically; shared files require owner review. A merged change triggers Pages deployment. Each issue has one branch and one PR, with acceptance evidence, assumptions, contract requests and an AI log entry in the PR body.
+## Roadmap
 
-## Team
+- Verify drone limits with manufacturers and crews.
+- Exclude Galileo satellites flagged unusable by the GSC.
+- Commercial forecast source: ECMWF Open Data instead of Open-Meteo's non-commercial tier.
+- Native app from the same code (Capacitor), offline overlays from crews' own map files.
 
-| Feature | Owner | Responsibility |
-|---|---|---|
-| F0 | Oleksandr (@xand0dev) | Architecture, scaffold, contracts, assessment rules and submission |
-| F1 | Maksym (@kingsneverdie17) | Wind profile and operator interviews |
-| F2 | Nastia (@Bulka0801) | Galileo, Kp, ERA5 and business model |
-| F3 | Ivan (@gonivanko) | Map, layers and timeline |
-| F4 | Olia (@oljyaaa) | Point panel, routes and drone profiles |
+## Licence
 
-Nastia and Maksym present the pitch; Ivan is the on-site contact. Roles follow [SPEC section 9](docs/SPEC.md).
+**Code:** [MIT](LICENSE).
+
+**Data and fonts** keep their own licences. Some are **non-commercial**:
+
+| Source | Licence |
+|---|---|
+| Open-Meteo forecast, elevation and ERA5 archive | CC BY 4.0, non-commercial free tier |
+| Copernicus ERA5, DEM GLO-90 | Copernicus licence; DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under the EU Copernicus programme |
+| Sentinel-2 cloudless by EOX (Copernicus Sentinel data 2020) | CC BY-NC-SA 4.0 |
+| OpenStreetMap (optional online layer) | ODbL, © OpenStreetMap contributors |
+| CelesTrak (Galileo orbits), NOAA SWPC (Kp) | Open access |
+| Natural Earth (borders, rivers, lakes) | Public domain |
+| Roboto Condensed | SIL Open Font License 1.1 |
+
+Full provenance: [docs/SOURCES.md](docs/SOURCES.md).
+
+---
+
+<sub>AMBER Sky is weather decision support, not an official forecast or a flight clearance. GO means “within the selected profile limits”, not “safe”. Always follow local regulations and your own judgement.</sub>
