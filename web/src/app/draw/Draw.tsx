@@ -5,6 +5,7 @@ import { fromGeoJSON, makeProjection, newId, toGeoJSON, toKML, type Key, type Sh
 import { useT } from '../lang';
 import { useView } from '../view/view';
 import { InBar } from '../../ui/MapFrame';
+import { Icon } from '../../ui/Icon';
 import { draw, initDraw, loadShapes, saveShapes } from './store';
 import './draw.css';
 
@@ -132,7 +133,7 @@ export function Draw() {
       </svg>
       <InBar>
         <button type="button" className="drawbtn" title={t('draw.btn')} aria-expanded={open} onClick={() => { if (open) { finish(); setTool(null); } setOpen(!open); }}>
-          <span className="tb-ico" aria-hidden="true">✎</span><span className="tb-txt">{t('draw.btn')}</span>
+          <span className="tb-ico" aria-hidden="true"><Icon name="pencil" /></span><span className="tb-txt">{t('draw.btn')}</span>
         </button>
       </InBar>
       {open && (

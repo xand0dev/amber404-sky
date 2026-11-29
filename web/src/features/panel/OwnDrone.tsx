@@ -29,7 +29,7 @@ export function OwnDroneView({ value: v, onChange, onSave, onRemove, hasSaved, e
   return (
     <details className="psec own" open={open}>
       <summary>{L('own.open')}</summary>
-      <form className="ownform" aria-label={L('own')} onSubmit={(e) => { e.preventDefault(); onSave(); }}>
+      <form className="ownform" action="" aria-label={L('own')} onSubmit={(e) => { e.preventDefault(); onSave(); }}>
         <fieldset>
           <legend>{L('own.kind')}</legend>
           <button type="button" aria-pressed={v.kind === 'multirotor'} onClick={() => onChange({ ...v, kind: 'multirotor' })}>{L('own.multi')}</button>

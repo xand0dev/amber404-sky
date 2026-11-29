@@ -30,8 +30,9 @@ for (const [w, h] of [[400, 800], [1280, 800]]) {
       const ranks = sev.map((x) => SEV[x as keyof typeof SEV]);
       expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
 
-      const pts = await panel.locator('.spark polyline.sp-line').evaluateAll((p) => p.flatMap((x) => (x.getAttribute('points') ?? '').trim().split(/\s+/).filter(Boolean)));
-      expect(pts).toHaveLength(12);
+      // #165: години 1…11 довантажуються у фоні — чекаємо, поки графік отримає всі 12 точок.
+      const pts = () => panel.locator('.spark polyline.sp-line').evaluateAll((p) => p.flatMap((x) => (x.getAttribute('points') ?? '').trim().split(/\s+/).filter(Boolean)).length);
+      await expect.poll(pts, { timeout: 15_000 }).toBe(12);
       await expect(panel.locator('.spark line.sp-lim')).toHaveCount(1);
       await expect(panel.locator('.spark rect.sp-b')).toHaveCount(12);
 

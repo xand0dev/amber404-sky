@@ -34,8 +34,14 @@ test.describe('телефон', () => {
     const m = await open(page);
     const before = await spanLon(page);
     const x = m.x + m.width / 2, y = m.y + m.height / 2;
-    await page.touchscreen.tap(x, y);
-    await page.touchscreen.tap(x, y);
+    // Два дотики з явним часом (120 мс між ними): застосунок міряє інтервал за часом дотику (e.timeStamp), а
+    // touchscreen.tap чекає обробки першого — на завантаженому CI другий «приходив» > 300 мс потому.
+    const cdp = await page.context().newCDPSession(page);
+    const t0 = Date.now() / 1000, pt = [{ x, y, id: 0 }];
+    for (const dt of [0, 0.12]) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt, timestamp: t0 + dt });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + dt + 0.03 });
+    }
     await expect.poll(() => spanLon(page)).toBeCloseTo(before / 2, 2);
   });
 });

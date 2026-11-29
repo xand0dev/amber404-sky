@@ -2,6 +2,7 @@
 // (маска по кордону, правило evenodd), кордон України — товстіший зі світлим ореолом. Малюється на canvas.map, тож
 // потрапляє й у знімок 📷 (compose.ts). Кольори — з палітри теми: уночі лише червоні й чорний (#36, #89).
 import type { Projection } from '../../core';
+import type { BaseId } from './basemaps';
 
 /** Кільце кордону: [lon, lat][] (static/borders.json, Крим — Україна). */
 export type Ring = number[][];
@@ -57,6 +58,29 @@ export function drawVignette(ctx: CanvasRenderingContext2D, rings: Ring[], box: 
   // Україна мінус рамка даних (щоб не затемнити двічі там, де вже залито).
   ctx.beginPath(); ringsPath(ctx, rings, project); ctx.clip('evenodd');
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(bx0, by0, bx1 - bx0, by1 - by0); ctx.fill('evenodd');
+  ctx.restore();
+}
+
+/**
+ * Issue #197: тінь під полем у кордоні. «Рельєф» — світло-сіре зображення (≈ 180 з 255), і напівпрозоре поле над ним
+ * «вибілювалось», а поза Україною віньєтка його темнила й колір здавався насиченішим. Тепер рельєф у кордоні притінено
+ * тлом теми (уночі чорне) під полем: поле читається насичено, тінь рельєфу лишається видно.
+ * assumption: альфа тіні = непрозорість поля (повзунок #100) — 100 % прозорості погоди → рельєф як був.
+ * Супутник і решта підкладок і так темні або власного вибору — без тіні.
+ */
+export function shadeAlpha(base: BaseId, fieldAlpha: number): number {
+  return base === 'relief' ? fieldAlpha : 0;
+}
+
+/** Тінь кольором `shade` лише всередині кордону України ∩ рамки даних — малюється ПІД полем, не поверх. */
+export function drawUnderShade(ctx: CanvasRenderingContext2D, rings: Ring[], box: DataBox, project: Projection['project'], shade: string, alpha: number): void {
+  if (!rings.length || alpha <= 0) return;
+  const [bx0, by0] = project(box.lat0, box.lon0), [bx1, by1] = project(box.lat1, box.lon1);
+  ctx.save();
+  ctx.beginPath(); ringsPath(ctx, rings, project); ctx.clip('evenodd');
+  ctx.beginPath(); ctx.rect(bx0, by0, bx1 - bx0, by1 - by0); ctx.clip();
+  ctx.fillStyle = shade; ctx.globalAlpha = alpha;
+  ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
   ctx.restore();
 }
 
