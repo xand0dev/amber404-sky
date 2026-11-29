@@ -6,6 +6,7 @@ import { useT } from '../lang';
 import { clearOverlay, loadOverlay, saveOverlay } from './store';
 import { useView } from '../view/view';
 import { InBar } from '../../ui/MapFrame';
+import { canvasDpr } from '../../ui/dpr';
 
 type Row = Record<keyof Anchor, string>;
 interface Img { blob: Blob; el: HTMLImageElement; url: string }
@@ -84,7 +85,7 @@ export function Overlay() {
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const [W, H] = size, dpr = window.devicePixelRatio || 1;
+    const [W, H] = size, dpr = canvasDpr();
     cv.width = W * dpr; cv.height = H * dpr;
     if (!img || !fit || !W || !H) return;
     const ctx = cv.getContext('2d');

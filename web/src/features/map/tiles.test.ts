@@ -49,3 +49,15 @@ describe('Given OPSEC (SPEC §7.6a)', () => {
     expect(parsePrefs(JSON.stringify({ base: 'satellite', wxTransp: 40 })).base).toBe('satellite');
   });
 });
+
+// Issue #209: менше тайлів на телефоні й заглушка з батьківського тайла.
+import { parentTile, TILE_DPR_MAX, TILE_SOURCES as SRC, tileZoom as tz } from './tiles';
+describe('#209: тайли на телефоні', () => {
+  it('Given DPR 3 Then рівень як для DPR 1.5 (тайлів у 4 рази менше)', () => {
+    expect(tz(400, 3, SRC.streets)).toBe(tz(400, TILE_DPR_MAX, SRC.streets));
+    expect(tz(400, 3, SRC.streets)).toBeLessThan(tz(400 * 2, 3, SRC.streets));
+  });
+  it('Given батьківського тайла ще нема Then null (без падіння)', () => {
+    expect(parentTile(SRC.streets, { z: 12, x: 2395, y: 1381 })).toBeNull();
+  });
+});

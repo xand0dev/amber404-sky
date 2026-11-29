@@ -12,13 +12,14 @@ import { Icon, type IconName } from '../../ui/Icon';
 import { InBar } from '../../ui/MapFrame';
 import { attribution, BASE_IDS, BASE_NAME, HI_TILES, IMAGE_BASES, imageAffine, ONLINE, type BaseId } from './basemaps';
 import { loadBaseImage, loadImage, setBasemap, useBasemap } from './basemapStore';
-import { drawTile, loadTile, TILE_SOURCES, visibleTiles } from './tiles';
+import { cachedTile, drawTile, drawTilePart, loadTile, parentTile, TILE_SOURCES, visibleTiles } from './tiles';
 
 /** З якого масштабу «Супутник» докачує різкі шматки (~4.6 МБ): на всій Україні вистачає грубого. */
 const HI_ZOOM = 1.6;
 /** assumption: 70 % — вулиці й будинки читаються, колір вітру ще видно. */
 const ONLINE_TRANSP = 70;
 import './basemap.css';
+import { canvasDpr } from '../../ui/dpr';
 
 const TXT = {
   uk: { btn: 'Підкладка', menu: 'Підкладка', src: 'Джерела', srcName: 'Джерела карти', op: 'Прозорість погоди', own: 'Файл і прив’язка', online: 'Онлайн: детально до вулиць',
@@ -47,6 +48,7 @@ export function Basemap() {
   const [attrOpen, setAttrOpen] = useState(false);
   const attrId = useId();
   const [size, setSize] = useState<[number, number]>([0, 0]);
+  const imgs = useRef(new Map<string, HTMLImageElement>()); // #209: статичні картинки, вже в пам'яті
 
   // Обрана підкладка — атрибут mapwrap: CSS ховає «Свою карту», коли обрано іншу (basemap.css).
   useEffect(() => {
@@ -83,13 +85,15 @@ export function Basemap() {
     const cv = ref.current;
     if (!cv) return;
     let alive = true;
-    const [W, H] = size, dpr = window.devicePixelRatio || 1;
-    cv.width = W * dpr; cv.height = H * dpr;
+    const [W, H] = size, dpr = canvasDpr();
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    else cv.getContext('2d')?.clearRect(0, 0, cv.width, cv.height); // #208: без перевиділення на кожен кадр
     delete cv.dataset.drawn;
     const ctx = cv.getContext('2d');
     if (!IMAGE_BASES.has(base)) return;
     const proj = makeProjection(W, H, view);
     // Шари малюємо по черзі, щойно вантажаться: спершу грубе статичне зображення, поверх — детальніше.
+    // Issue #209: те, що вже є в пам'яті, — одразу в першому кадрі (без чекання промісів і порожнього кадру).
     let low: HTMLImageElement | null = null;
     const hi = new Map<string, HTMLImageElement>();
     const tiles = new Map<string, HTMLImageElement>();
@@ -100,22 +104,37 @@ export function Basemap() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      let any = !!low;
       if (low) {
         const m = imageAffine(proj.affine, low.naturalWidth, low.naturalHeight);
         ctx.setTransform(dpr * m[0], dpr * m[3], dpr * m[1], dpr * m[4], dpr * m[2], dpr * m[5]);
         ctx.drawImage(low, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      for (const t of HI_TILES) { const im = hi.get(t.url); if (im) drawTile(ctx, im, t, proj.project); }
-      for (const t of online) { const im = tiles.get(t.url); if (im) drawTile(ctx, im, t, proj.project); }
-      cv.dataset.drawn = base;
+      for (const t of HI_TILES) { const im = hi.get(t.url); if (im) { drawTile(ctx, im, t, proj.project); any = true; } }
+      const src = online.length ? TILE_SOURCES[base as 'satlive' | 'streets'] : null;
+      for (const t of online) {
+        const im = tiles.get(t.url) ?? cachedTile(t.url);
+        if (im) { drawTile(ctx, im, t, proj.project); any = true; continue; }
+        // Тайл ще летить — збільшений шматок батьківського з кешу, а не порожнеча (#209).
+        const par = src && parentTile(src, t);
+        if (par) drawTilePart(ctx, par.im, par.sx, par.sy, par.sw, t, proj.project);
+      }
+      // «Намальовано» — лише коли на canvas справді є картинка (e2e чекають на це).
+      if (any) cv.dataset.drawn = base;
     };
     // Під онлайн-супутником — статичний (поки тайли летять, не порожньо); під вулицями — нічого.
     const lowId: BaseId | null = base === 'relief' ? 'relief' : base === 'satellite' || base === 'satlive' ? 'satellite' : null;
-    if (lowId) void loadBaseImage(lowId).then((im) => { low = im; render(); });
-    if (hiOn) for (const t of HI_TILES) void loadImage(t.url).then((im) => { if (im) { hi.set(t.url, im); render(); } });
-    for (const t of online) void loadTile(t.url).then((im) => { if (im) { tiles.set(t.url, im); render(); } });
-    return () => { alive = false; };
+    // Нові картинки, що доходять пачкою, — один перерендер на кадр, а не на кожен тайл (#209).
+    if (lowId) low = imgs.current.get(lowId) ?? null;
+    if (hiOn) for (const t of HI_TILES) { const im = imgs.current.get(t.url); if (im) hi.set(t.url, im); }
+    let frameId = 0;
+    const later = () => { if (!frameId) frameId = requestAnimationFrame(() => { frameId = 0; render(); }); };
+    render();
+    if (lowId) void loadBaseImage(lowId).then((im) => { if (im && im !== low) { low = im; imgs.current.set(lowId, im); later(); } });
+    if (hiOn) for (const t of HI_TILES) if (!hi.has(t.url)) void loadImage(t.url).then((im) => { if (im) { hi.set(t.url, im); imgs.current.set(t.url, im); later(); } });
+    for (const t of online) if (!cachedTile(t.url)) void loadTile(t.url).then((im) => { if (im) { tiles.set(t.url, im); later(); } });
+    return () => { alive = false; if (frameId) cancelAnimationFrame(frameId); };
   }, [base, size, view]);
 
   // Esc і клік поза вікном (і поза кнопкою) закривають вибір.

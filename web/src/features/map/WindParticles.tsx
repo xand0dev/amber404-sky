@@ -7,6 +7,7 @@ import { useView } from '../../app/view/view';
 import { makeProjection } from '../../core';
 import { bucketColors, drawTrails, particleCount, seed, step, viewChanged, windSampler, type WindFn } from './particles';
 import './wind.css';
+import { canvasDpr } from '../../ui/dpr';
 
 export function WindParticles() {
   const { data, s } = useApp();
@@ -37,7 +38,7 @@ export function WindParticles() {
     };
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      const dpr = canvasDpr(), w = cv.clientWidth, h = cv.clientHeight;
       if (w !== W || h !== H) { // розмір змінився — новий буфер (він уже чистий) і нові частинки
         W = w; H = h; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         reseed(); wind.current = null; dirty.current = false;
